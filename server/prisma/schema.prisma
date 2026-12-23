@@ -1,0 +1,154 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// All accounts: students, teachers, admins (PPA 4.2.2)
+model User {
+  id           Int       @id @default(autoincrement()) @map("id_users")
+  username     String?   @unique @db.VarChar(50)
+  passwordHash String?   @map("password_hash") @db.VarChar(255)
+  firstName    String?   @map("first_name") @db.VarChar(100)
+  lastName     String?   @map("last_name") @db.VarChar(100)
+  role         String    @db.VarChar(20)
+  isDeleted    Boolean   @default(false) @map("is_deleted")
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamp()
+
+  student        Student?
+  teacherCourses TeacherCourse[]
+
+  schedules     ConsultationSchedule[]
+  consultations Consultation[]
+
+  @@map("users")
+}
+
+// Extra data for student accounts (PPA 4.2.3)
+model Student {
+  id             Int @id @default(autoincrement()) @map("id_students")
+  userId         Int @unique @map("user_id")
+  studyProgramId Int @map("study_program_id")
+  studyYear      Int @map("study_year") @db.SmallInt
+
+  user         User         @relation(fields: [userId], references: [id])
+  studyProgram StudyProgram @relation(fields: [studyProgramId], references: [id])
+
+  reservations Reservation[]
+
+  @@map("students")
+}
+
+// Which teacher teaches which course (PPA 4.2.4)
+model TeacherCourse {
+  id       Int @id @default(autoincrement()) @map("id_teacher_courses")
+  userId   Int @map("user_id")
+  courseId Int @map("course_id")
+
+  user   User   @relation(fields: [userId], references: [id])
+  course Course @relation(fields: [courseId], references: [id])
+
+  @@unique([userId, courseId])
+  @@map("teacher_courses")
+}
+
+// PPA 4.2.5
+model StudyProgram {
+  id   Int    @id @default(autoincrement()) @map("id_study_programs")
+  name String @unique @db.VarChar(150)
+
+  students       Student[]
+  programCourses ProgramCourse[]
+
+  @@map("study_programs")
+}
+
+// PPA 4.2.6
+model Course {
+  id   Int    @id @default(autoincrement()) @map("id_courses")
+  name String @unique @db.VarChar(150)
+
+  teacherCourses TeacherCourse[]
+  programCourses ProgramCourse[]
+
+  schedules     ConsultationSchedule[]
+  consultations Consultation[]
+
+  @@map("courses")
+}
+
+// Which course belongs to which study program and year (PPA 4.2.7)
+model ProgramCourse {
+  id             Int @id @default(autoincrement()) @map("id_program_courses")
+  studyProgramId Int @map("study_program_id")
+  courseId       Int @map("course_id")
+  studyYear      Int @map("study_year") @db.SmallInt
+
+  studyProgram StudyProgram @relation(fields: [studyProgramId], references: [id])
+  course       Course       @relation(fields: [courseId], references: [id])
+
+  @@unique([studyProgramId, courseId])
+  @@map("program_courses")
+}
+
+// Recurring consultation schedule (PPA 4.2.8)
+model ConsultationSchedule {
+  id              Int      @id @default(autoincrement()) @map("id_consultation_schedules")
+  teacherId       Int      @map("teacher_id")
+  courseId        Int      @map("course_id")
+  weekday         Int      @db.SmallInt
+  startDate       DateTime @map("start_date") @db.Date
+  endDate         DateTime @map("end_date") @db.Date
+  startTime       DateTime @map("start_time") @db.Time()
+  endTime         DateTime @map("end_time") @db.Time()
+  location        String   @db.VarChar(255)
+  maxParticipants Int      @map("max_participants")
+  comment         String?
+  status          String   @default("active") @db.VarChar(20)
+
+  teacher       User           @relation(fields: [teacherId], references: [id])
+  course        Course         @relation(fields: [courseId], references: [id])
+  consultations Consultation[]
+
+  @@map("consultation_schedules")
+}
+
+// A single consultation on a specific date (PPA 4.2.9)
+model Consultation {
+  id               Int      @id @default(autoincrement()) @map("id_consultations")
+  scheduleId       Int?     @map("schedule_id")
+  teacherId        Int      @map("teacher_id")
+  courseId         Int      @map("course_id")
+  consultationDate DateTime @map("consultation_date") @db.Date
+  startTime        DateTime @map("start_time") @db.Time()
+  endTime          DateTime @map("end_time") @db.Time()
+  location         String   @db.VarChar(255)
+  maxParticipants  Int      @map("max_participants")
+  comment          String?
+  status           String   @default("active") @db.VarChar(20)
+
+  schedule     ConsultationSchedule? @relation(fields: [scheduleId], references: [id])
+  teacher      User                  @relation(fields: [teacherId], references: [id])
+  course       Course                @relation(fields: [courseId], references: [id])
+  reservations Reservation[]
+
+  @@map("consultations")
+}
+
+// A student's registration for a consultation (PPA 4.2.10)
+model Reservation {
+  id             Int      @id @default(autoincrement()) @map("id_reservations")
+  studentId      Int      @map("student_id")
+  consultationId Int      @map("consultation_id")
+  status         String   @default("active") @db.VarChar(20)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamp()
+
+  student      Student      @relation(fields: [studentId], references: [id])
+  consultation Consultation @relation(fields: [consultationId], references: [id])
+
+  @@unique([studentId, consultationId])
+  @@map("reservations")
+}
