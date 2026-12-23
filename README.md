@@ -34,7 +34,7 @@ Requirements: Node.js 24, PostgreSQL 18.
 ```bash
 cd server
 npm install
-cp .env.example .env    # then set your PostgreSQL password and SEED_PASSWORD
+cp .env.example .env    # then set the database password, SEED_PASSWORD and SESSION_SECRET
 npm run db:setup        # creates tables, generates the Prisma client, adds demo data
 npm run dev             # http://localhost:3000
 ```
