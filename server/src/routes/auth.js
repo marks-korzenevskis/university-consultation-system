@@ -1,6 +1,7 @@
 import { Router } from "express";
 import bcrypt from "bcrypt";
 import { prisma } from "../db.js";
+import { requireAuth } from "../middleware/auth.js";
 
 export const authRouter = Router();
 
@@ -52,19 +53,8 @@ authRouter.post("/login", async (req, res) => {
 });
 
 // Who am I? The client calls this after a page reload
-authRouter.get("/me", async (req, res) => {
-  if (!req.session.userId) {
-    return res.status(401).json({ message: "Nepieciešams pieslēgties" });
-  }
-
-  const user = await prisma.user.findUnique({
-    where: { id: req.session.userId },
-  });
-  if (!user || user.isDeleted) {
-    return res.status(401).json({ message: "Nepieciešams pieslēgties" });
-  }
-
-  res.json(toPublicUser(user));
+authRouter.get("/me", requireAuth, (req, res) => {
+  res.json(toPublicUser(req.user));
 });
 
 authRouter.post("/logout", (req, res) => {

@@ -1,6 +1,8 @@
 import express from "express";
 import { sessionMiddleware } from "./session.js";
 import { authRouter } from "./routes/auth.js";
+import { requireAuth, requireRole } from "./middleware/auth.js";
+import { usersRouter } from "./routes/users.js";
 
 const app = express();
 const PORT = 3000;
@@ -13,6 +15,8 @@ app.use(sessionMiddleware);
 
 // Routes from auth.js get the /api/auth prefix
 app.use("/api/auth", authRouter);
+
+app.use("/api/users", requireAuth, requireRole("admin"), usersRouter);
 
 // Health check: confirms the server is running
 app.get("/api/health", (req, res) => {
