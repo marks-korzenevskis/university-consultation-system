@@ -14,3 +14,9 @@ Decisions that clarify or differ from them are recorded here.
 - **Date:** 2026-12-22
 - **Context:** Language and folder layout are not specified.
 - **Decision:** JavaScript (no TypeScript), one repository with `client/`, `server/`, `docs/`.
+
+## D-003: Server-side sessions
+
+- **Date:** 2026-12-23
+- **Context:** PPS/PPA require a session but not a mechanism.
+- **Decision:** `express-session` with sessions stored in PostgreSQL (`session` table), not JWT.
