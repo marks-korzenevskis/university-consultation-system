@@ -22,21 +22,36 @@ Developed as part of an interdisciplinary software development project.
 ```
 client/   React application
 server/   Express API
-docs/     design decisions
+docs/     PPS, PPA and design decisions
 ```
 
 ## Getting started
 
 Requirements: Node.js 24, PostgreSQL 18.
 
+### 1. Database and server
+
 ```bash
-# terminal 1
 cd server
 npm install
-npm run dev     # http://localhost:3000
+cp .env.example .env    # then set your PostgreSQL password and SEED_PASSWORD
+npm run db:setup        # creates tables, generates the Prisma client, adds demo data
+npm run dev             # http://localhost:3000
+```
 
-# terminal 2
+### 2. Client (second terminal)
+
+```bash
 cd client
 npm install
-npm run dev     # http://localhost:5173
+npm run dev             # http://localhost:5173
+```
+
+### Demo users
+
+`admin`, `ilze.kalnina`, `peteris.ozols` (teachers), `janis.berzins`, `anna.liepa` (students).
+All use the password from `SEED_PASSWORD`.
+
+```
+
 ```
