@@ -51,7 +51,3 @@ npm run dev             # http://localhost:5173
 
 `admin`, `ilze.kalnina`, `peteris.ozols` (teachers), `janis.berzins`, `anna.liepa` (students).
 All use the password from `SEED_PASSWORD`.
-
-```
-
-```
