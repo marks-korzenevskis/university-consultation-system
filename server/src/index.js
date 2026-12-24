@@ -29,6 +29,11 @@ app.use((error, req, res, next) => {
   res.status(500).json({ message: "Servera kļūda" });
 });
 
+// Unknown API address
+app.use("/api", (req, res) => {
+  res.status(404).json({ message: "Adrese nav atrasta" });
+});
+
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
