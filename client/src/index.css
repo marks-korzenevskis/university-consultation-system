@@ -14,6 +14,9 @@
   --color-background: #f9f9fb;
   --color-surface: #ffffff;
 
+  --color-success: #15803d;
+  --color-success-bg: #c6fdb3;
+
   --color-danger: #c62828;
   --color-danger-text: #7f1d1d;
   --color-danger-bg: #f8d7d3;
@@ -65,6 +68,12 @@ button {
 .button--primary {
   color: var(--color-surface);
   background: var(--color-primary);
+}
+
+.button--outline {
+  color: var(--color-text);
+  background: var(--color-surface);
+  border-color: var(--color-border);
 }
 
 .button:active:not(:disabled) {
@@ -133,6 +142,10 @@ button {
     background: var(--color-primary-hover);
   }
 
+  .button--outline:hover:not(:disabled) {
+    background: var(--color-hover-bg);
+  }
+
   .field:hover:not(:has([aria-invalid="true"])) {
     border-color: var(--color-primary);
   }
@@ -155,19 +168,13 @@ button {
 }
 
 /* ---------- Page layout ---------- */
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  background: var(--color-surface);
-  border-bottom: 1px solid #ddd;
-}
-
 .page {
   max-width: 960px;
   margin: 0 auto;
   padding: var(--space-md);
+}
+
+.page__subtitle {
+  margin-top: 0;
+  color: var(--color-muted);
 }

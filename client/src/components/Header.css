@@ -1,0 +1,56 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  align-items: center;
+  padding: 10px var(--space-lg);
+  background: var(--color-surface);
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.1);
+}
+
+.header__nav {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.header__link {
+  padding: 8px 16px;
+  color: var(--color-text);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  border-radius: 12px;
+  transition: background-color var(--transition);
+}
+
+/* NavLink adds the "active" class to the current page */
+.header__link.active {
+  color: var(--color-primary-strong);
+  background: var(--color-hover-bg);
+}
+
+@media (hover: hover) {
+  .header__link:hover {
+    background: var(--color-hover-bg);
+  }
+}
+
+.header__logout {
+  margin-left: auto; /* pushes the button to the right */
+}
+
+/* Phones: the navigation gets its own row (PPS 3.2.2) */
+@media (max-width: 600px) {
+  .header {
+    padding: 8px var(--space-md);
+  }
+
+  .header__nav {
+    order: 1;
+    width: 100%;
+  }
+
+  .header__link {
+    flex: 1;
+  }
+}
