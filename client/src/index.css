@@ -1,11 +1,22 @@
+/* Design variables: change colors and sizes only here */
+:root {
+  --color-primary: #e64a0f;
+  --color-text: #111111;
+  --color-background: #f9f9fb;
+  --color-surface: #ffffff;
+  --color-border: #cccccc;
+  --color-danger: #c62828;
+  --radius-sm: 8px;
+  --radius-lg: 12px;
+}
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
-  background: #f9f9fb;
-  color: #111;
+  background: var(--color-background);
+  color: var(--color-text);
 }
 main {
   max-width: 960px;
@@ -16,18 +27,18 @@ input,
 button {
   font: inherit;
   padding: 10px 14px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 input {
-  border: 1px solid #ccc;
+  border: 1px solid var(--color-border);
 }
 input[aria-invalid="true"] {
-  border-color: #c62828;
+  border-color: var(--color-danger);
 }
 button {
   border: 0;
-  background: #e64a0f;
-  color: white;
+  background: var(--color-primary);
+  color: var(--color-surface);
   cursor: pointer;
 }
 button:disabled {
@@ -40,8 +51,8 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   padding: 12px 16px;
-  background: white;
-  border-bottom: 1px solid #ddd;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
 }
 .login {
   max-width: 360px;
@@ -51,9 +62,9 @@ button:disabled {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background: white;
+  background: var(--color-surface);
   padding: 24px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   box-shadow: 0 2px 12px rgb(0 0 0 / 0.08);
 }
 .card label {
@@ -63,5 +74,5 @@ button:disabled {
 }
 .error {
   margin: 0;
-  color: #c62828;
+  color: var(--color-danger);
 }
