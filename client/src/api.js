@@ -1,0 +1,22 @@
+// The only place that calls fetch: every request and error is handled the same way
+async function request(path, options) {
+  const res = await fetch(`/api${path}`, options).catch(() => null);
+  const data = res ? await res.json().catch(() => null) : null;
+
+  if (!res?.ok) {
+    const error = new Error(data?.message ?? "Serveris nav pieejams");
+    error.status = res?.status;
+    throw error;
+  }
+  return data;
+}
+
+export const api = {
+  get: (path) => request(path),
+  post: (path, body) =>
+    request(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+};
