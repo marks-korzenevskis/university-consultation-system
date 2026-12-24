@@ -1,49 +1,160 @@
-/* Design variables: change colors and sizes only here */
+/* ---------- Design variables: change colors and sizes only here ---------- */
 :root {
-  --color-primary: #e64a0f;
-  --color-text: #111111;
+  --color-primary: #f46a0c; /* buttons */
+  --color-primary-hover: #d95a05;
+  --color-hover-bg: #fdf0e6;
+  --color-primary-strong: #ea580c;
+  --color-primary-light: #fb923c;
+  --color-primary-dark: #c2410c;
+  --color-accent: #f97822; /* decorative wave */
+
+  --color-text: #333333;
+  --color-muted: #5f6673;
+  --color-border: #8a8f98;
   --color-background: #f9f9fb;
   --color-surface: #ffffff;
-  --color-border: #cccccc;
+
   --color-danger: #c62828;
+  --color-danger-text: #7f1d1d;
+  --color-danger-bg: #f8d7d3;
+
   --radius-sm: 8px;
-  --radius-lg: 12px;
+  --radius-lg: 18px;
+
+  --transition: 150ms ease;
+
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+
+  font-family: Roboto, "Segoe UI", system-ui, sans-serif;
 }
+
+/* ---------- Base elements ---------- */
 * {
   box-sizing: border-box;
 }
+
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  background: var(--color-background);
   color: var(--color-text);
+  background: var(--color-background);
 }
-main {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 16px;
-}
+
 input,
 button {
   font: inherit;
-  padding: 10px 14px;
-  border-radius: var(--radius-sm);
 }
-input {
-  border: 1px solid var(--color-border);
-}
-input[aria-invalid="true"] {
-  border-color: var(--color-danger);
-}
+
 button {
-  border: 0;
-  background: var(--color-primary);
-  color: var(--color-surface);
   cursor: pointer;
 }
-button:disabled {
-  opacity: 0.6;
+
+/* ---------- Reusable components ---------- */
+.button {
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  transition:
+    background-color var(--transition),
+    transform var(--transition),
+    opacity var(--transition);
 }
+
+.button--primary {
+  color: var(--color-surface);
+  background: var(--color-primary);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* The delay hides the faded state when the server answers quickly */
+.button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  transition-delay: 300ms;
+}
+
+/* Visible frame for keyboard users */
+.button:focus-visible,
+.field__toggle:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+/* Input with an icon inside */
+.field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition);
+}
+
+.field:focus-within {
+  outline: 2px solid var(--color-primary);
+}
+
+.field:has([aria-invalid="true"]) {
+  border-color: var(--color-danger);
+}
+
+.field svg {
+  flex-shrink: 0;
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+}
+
+.field__toggle {
+  display: flex;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--transition);
+}
+
+/* Hover only where there is a mouse, so it does not "stick" on phones */
+@media (hover: hover) {
+  .button--primary:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+  }
+
+  .field:hover:not(:has([aria-invalid="true"])) {
+    border-color: var(--color-primary);
+  }
+
+  .field__toggle:hover {
+    background: var(--color-hover-bg);
+  }
+}
+
+.alert {
+  padding: 12px 16px;
+  color: var(--color-danger-text);
+  background: var(--color-danger-bg);
+  border: 1px solid #e9a8a0;
+  border-radius: var(--radius-sm);
+}
+
+.alert p {
+  margin: 4px 0 0;
+}
+
+/* ---------- Page layout ---------- */
 .header {
   display: flex;
   flex-wrap: wrap;
@@ -52,27 +163,11 @@ button:disabled {
   justify-content: space-between;
   padding: 12px 16px;
   background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid #ddd;
 }
-.login {
-  max-width: 360px;
-  padding-top: 10vh;
-}
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  background: var(--color-surface);
-  padding: 24px;
-  border-radius: var(--radius-lg);
-  box-shadow: 0 2px 12px rgb(0 0 0 / 0.08);
-}
-.card label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.error {
-  margin: 0;
-  color: var(--color-danger);
+
+.page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--space-md);
 }

@@ -20,9 +20,11 @@ export default function App() {
         <span>
           {user.firstName} {user.lastName} ({roleNames[user.role]})
         </span>
-        <button onClick={logout}>Iziet</button>
+        <button className="button button--primary" onClick={logout}>
+          Iziet
+        </button>
       </header>
-      <main>
+      <main className="page">
         <h1>Sākuma lapa</h1>
       </main>
     </>

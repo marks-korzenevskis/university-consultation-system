@@ -1,0 +1,152 @@
+.login {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh; /* real visible height on phones */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+/* Orange wave behind the card */
+.login__wave {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 40px;
+}
+
+.login__wave path {
+  vector-effect: non-scaling-stroke; /* same thickness on every screen */
+}
+
+.login__card {
+  position: relative; /* draws above the wave */
+  width: 100%;
+  max-width: 520px;
+  padding: 16px 38px 40px;
+  text-align: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-text);
+  border-radius: var(--radius-lg);
+}
+
+.login__card h1 {
+  margin: 24px 0 4px;
+  font-size: 2rem;
+}
+
+.login__subtitle {
+  margin: 0 0 var(--space-lg);
+  color: var(--color-muted);
+  font-size: 1.125rem;
+}
+
+.login__card form {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.login__card label {
+  margin-bottom: 8px;
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+
+.login__card .field {
+  margin-bottom: 20px;
+}
+
+.login__card .alert {
+  margin-bottom: 20px;
+}
+
+.login__card .button {
+  margin-top: 10px;
+  min-height: 52px;
+  font-size: 1.5rem;
+}
+
+/* Phones */
+@media (max-width: 480px) {
+  .login__wave {
+    stroke-width: 24px;
+  }
+
+  .login__card {
+    padding: 16px 20px 24px;
+  }
+
+  .login__card h1 {
+    font-size: 1.75rem;
+  }
+}
+
+/* ---------- Entrance animation, runs every time the page appears ---------- */
+.login__wave {
+  animation: wave-reveal 900ms ease-in-out both;
+}
+
+.login__card {
+  animation: card-enter 250ms ease-out 100ms both;
+}
+
+/* Uncover the wave from top to bottom */
+@keyframes wave-reveal {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* The error opens smoothly instead of pushing the form at once */
+.login__error {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: error-enter 250ms ease-out;
+}
+
+/* Required so the row can shrink to zero height */
+.login__error > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@keyframes error-enter {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+/* Respect the "reduce motion" system setting */
+@media (prefers-reduced-motion: reduce) {
+  .login__wave,
+  .login__card,
+  .login__error {
+    animation: none;
+  }
+}
