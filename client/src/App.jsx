@@ -1,14 +1,71 @@
-import { useEffect, useState } from "react";
+import { Navigate, Route, Routes } from "react-router";
+import { useAuth } from "./context/AuthContext.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
+import PlaceholderPage from "./pages/PlaceholderPage.jsx";
+import { homePath } from "./roles.js";
 
 export default function App() {
-  const [status, setStatus] = useState("ielādē...");
+  const { user, loading } = useAuth();
 
-  useEffect(() => {
-    fetch("/api/health")
-      .then((res) => res.json())
-      .then((data) => setStatus(data.status))
-      .catch(() => setStatus("serveris nav pieejams"));
-  }, []);
+  if (loading) return <p className="page">Ielādē...</p>;
 
-  return <h1>UKPS — serveris: {status}</h1>;
+  // Where to send someone who is at an unknown or forbidden address
+  const fallback = user ? homePath(user.role) : "/login";
+
+  return (
+    <Routes>
+      <Route
+        path="/login"
+        element={user ? <Navigate to={fallback} replace /> : <LoginPage />}
+      />
+
+      <Route element={<ProtectedRoute role="student" />}>
+        <Route
+          path="/consultations"
+          element={
+            <PlaceholderPage
+              title="Pieejamās konsultācijas"
+              subtitle="Apskati savām studijām pieejamās konsultācijas un piesakies uz tām."
+            />
+          }
+        />
+        <Route
+          path="/reservations"
+          element={
+            <PlaceholderPage
+              title="Mani pieteikumi"
+              subtitle="Konsultāciju saraksts, kurām tu esi pieteicies."
+            />
+          }
+        />
+      </Route>
+
+      <Route element={<ProtectedRoute role="teacher" />}>
+        <Route
+          path="/my-consultations"
+          element={
+            <PlaceholderPage
+              title="Manas konsultācijas"
+              subtitle="Tavu izveidoto konsultāciju saraksts."
+            />
+          }
+        />
+      </Route>
+
+      <Route element={<ProtectedRoute role="admin" />}>
+        <Route
+          path="/users"
+          element={
+            <PlaceholderPage
+              title="Lietotāji"
+              subtitle="Sistēmas lietotāju pārvaldība."
+            />
+          }
+        />
+      </Route>
+
+      <Route path="*" element={<Navigate to={fallback} replace />} />
+    </Routes>
+  );
 }
