@@ -33,8 +33,10 @@ const roleOptions = [
 ];
 const studyYears = [1, 2, 3, 4, 5, 6]; // DECISIONS D-005
 
-// Create a student or teacher account (PPS 3.1.9, PPA 5.9)
-export default function UserForm({ onCancel, onCreated }) {
+// Create (PPS 3.1.9, PPA 5.9) or edit (PPS 3.1.10, PPA 5.10) an account.
+// With userId it edits that account, without it creates a new one.
+export default function UserForm({ userId, onCancel, onSaved }) {
+  const isEdit = userId !== undefined;
   const showToast = useToast();
   const [values, setValues] = useState(emptyUser);
   const [errors, setErrors] = useState({}); // field name -> message from server
@@ -45,12 +47,20 @@ export default function UserForm({ onCancel, onCreated }) {
   const [loadError, setLoadError] = useState("");
   const [attempt, setAttempt] = useState(0);
 
-  // the choices for the two roles come from the database
+  // the choices and, when editing, the saved data of the user
   useEffect(() => {
-    Promise.all([api.get("/study-programs"), api.get("/courses")])
-      .then(([programs, courses]) => setOptions({ programs, courses }))
+    Promise.all([
+      api.get("/study-programs"),
+      api.get("/courses"),
+      isEdit ? api.get(`/users/${userId}`) : null,
+    ])
+      .then(([programs, courses, user]) => {
+        // the password field stays empty, the server never sends it
+        if (user) setValues({ ...emptyUser, ...user });
+        setOptions({ programs, courses });
+      })
       .catch((err) => setLoadError(err.message));
-  }, [attempt]);
+  }, [attempt, isEdit, userId]);
 
   function setValue(name, value) {
     setValues({ ...values, [name]: value });
@@ -75,15 +85,19 @@ export default function UserForm({ onCancel, onCreated }) {
   async function handleSubmit(event) {
     event.preventDefault();
     setSending(true);
+    const body = {
+      ...values,
+      // a select gives text, the server expects numbers
+      studyProgramId: Number(values.studyProgramId),
+      studyYear: Number(values.studyYear),
+    };
     try {
-      const user = await api.post("/users", {
-        ...values,
-        // a select gives text, the server expects numbers
-        studyProgramId: Number(values.studyProgramId),
-        studyYear: Number(values.studyYear),
-      });
-      showToast("success", "Lietotājs izveidots", `Konts "${user.username}"`);
-      onCreated();
+      const user = isEdit
+        ? await api.put(`/users/${userId}`, body)
+        : await api.post("/users", body);
+      const title = isEdit ? "Izmaiņas saglabātas" : "Lietotājs izveidots";
+      showToast("success", title, `Konts "${user.username}"`);
+      onSaved();
     } catch (err) {
       setErrors(err.errors ?? {});
       setFormError(err.message);
@@ -102,7 +116,8 @@ export default function UserForm({ onCancel, onCreated }) {
 
   return (
     <form className="user-form" onSubmit={handleSubmit} noValidate>
-      <fieldset className="user-form__roles">
+      {/* disabled: the role cannot be changed (PPA 5.10) */}
+      <fieldset className="user-form__roles" disabled={isEdit}>
         <legend>Lietotāja veids</legend>
         {roleOptions.map((role) => (
           <label key={role.value} className="role-card">
@@ -138,7 +153,12 @@ export default function UserForm({ onCancel, onCreated }) {
           </div>
         </FormField>
 
-        <FormField label="Parole" name="password" error={errors.password}>
+        <FormField
+          label="Parole"
+          name="password"
+          error={errors.password}
+          hint={isEdit ? "Atstājiet tukšu, lai nemainītu" : undefined}
+        >
           <div className="field">
             <input
               {...bind("password")}
@@ -240,7 +260,11 @@ export default function UserForm({ onCancel, onCreated }) {
 
       {formError && (
         <div className="alert" role="alert">
-          <strong>Neizdevās izveidot lietotāju</strong>
+          <strong>
+            {isEdit
+              ? "Neizdevās saglabāt izmaiņas"
+              : "Neizdevās izveidot lietotāju"}
+          </strong>
           <p>{formError}</p>
         </div>
       )}
@@ -258,7 +282,7 @@ export default function UserForm({ onCancel, onCreated }) {
           className="button button--primary"
           disabled={sending}
         >
-          Izveidot lietotāju
+          {isEdit ? "Saglabāt izmaiņas" : "Izveidot lietotāju"}
         </button>
       </div>
     </form>

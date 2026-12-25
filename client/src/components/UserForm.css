@@ -22,6 +22,16 @@
   gap: var(--space-sm);
 }
 
+/* editing: only the saved role stays bright */
+.user-form__roles:disabled .role-card {
+  cursor: default;
+}
+
+.user-form__roles:disabled .role-card:not(:has(input:checked)) {
+  opacity: 0.5;
+  border-color: var(--color-divider);
+}
+
 .user-form__courses legend {
   font-weight: 400; /* same as the other labels */
 }

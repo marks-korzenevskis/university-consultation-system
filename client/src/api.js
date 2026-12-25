@@ -12,12 +12,16 @@ async function request(path, options) {
   return data;
 }
 
+// for requests that send data
+const send = (method) => (path, body) =>
+  request(path, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
 export const api = {
   get: (path) => request(path),
-  post: (path, body) =>
-    request(path, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    }),
+  post: send("POST"),
+  put: send("PUT"),
 };

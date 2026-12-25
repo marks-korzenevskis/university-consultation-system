@@ -20,7 +20,7 @@ usersRouter.get("/", async (req, res) => {
   const users = await prisma.user.findMany({
     where: { role: { in: ["student", "teacher"] } },
     select: userFields,
-    orderBy: { id: "asc" },
+    orderBy: { id: "desc" },
   });
   res.json(users);
 });
@@ -69,12 +69,97 @@ usersRouter.post("/", async (req, res) => {
   res.status(201).json(user);
 });
 
+// One account with everything the edit form needs
+usersRouter.get("/:id", async (req, res) => {
+  const user = await findUser(req.params.id);
+  if (!user) return res.status(404).json({ message: "Lietotājs nav atrasts" });
+
+  res.json({
+    id: user.id,
+    username: user.username,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    role: user.role,
+    studyProgramId: user.student?.studyProgramId,
+    studyYear: user.student?.studyYear,
+    courseIds: user.teacherCourses.map((item) => item.courseId),
+  });
+});
+
+// Edit a student or teacher account (PPS 3.1.10, PPA 5.10)
+usersRouter.put("/:id", async (req, res) => {
+  const user = await findUser(req.params.id);
+  if (!user) return res.status(404).json({ message: "Lietotājs nav atrasts" });
+  if (user.isDeleted) {
+    return res.status(409).json({ message: "Dzēstu kontu nevar labot" });
+  }
+
+  // the role cannot be changed, so it is taken from the database
+  const body = { ...req.body, role: user.role };
+  const { data, errors } = validateUser(body, { isNew: false });
+
+  if (Object.keys(errors).length === 0) {
+    Object.assign(errors, await checkDatabase(data, user.id));
+  }
+  if (Object.keys(errors).length > 0) {
+    return res
+      .status(400)
+      .json({ message: "Pārbaudiet ievadītos datus", errors });
+  }
+
+  const { username, firstName, lastName, password } = data;
+
+  const updated = await prisma.user.update({
+    where: { id: user.id },
+    data: {
+      username,
+      firstName,
+      lastName,
+      // the hash is replaced only if a new password was typed
+      ...(password && { passwordHash: await bcrypt.hash(password, 10) }),
+      ...(user.role === "student"
+        ? {
+            student: {
+              update: {
+                studyProgramId: data.studyProgramId,
+                studyYear: data.studyYear,
+              },
+            },
+          }
+        : {
+            // replace the whole set of courses
+            teacherCourses: {
+              deleteMany: {},
+              create: data.courseIds.map((courseId) => ({ courseId })),
+            },
+          }),
+    },
+    select: userFields,
+  });
+
+  res.json(updated);
+});
+
+// A student or teacher by the id from the URL, or null
+function findUser(id) {
+  if (!/^\d{1,9}$/.test(id)) return null;
+  return prisma.user.findFirst({
+    where: { id: Number(id), role: { in: ["student", "teacher"] } },
+    include: { student: true, teacherCourses: true },
+  });
+}
+
 // Checks that need the database: free username, existing program and courses
-async function checkDatabase({ role, username, studyProgramId, courseIds }) {
+// ownId: the account being edited, its own username is not "taken"
+async function checkDatabase(data, ownId) {
+  const { role, username, studyProgramId, courseIds } = data;
   const errors = {};
 
   const taken = await prisma.user.findFirst({
-    where: { username: { equals: username, mode: "insensitive" } },
+    where: {
+      username: { equals: username, mode: "insensitive" },
+      id: { not: ownId },
+    },
   });
   if (taken) {
     errors.username = "Šāds lietotājvārds jau tiek izmantots";

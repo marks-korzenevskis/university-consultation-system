@@ -72,3 +72,10 @@ export const CapIcon = () => (
     <path d="M6 11v5c3 3 9 3 12 0v-5M22 9v6" />
   </Icon>
 );
+
+export const PencilIcon = () => (
+  <Icon>
+    <path d="M4 20l1-5L16 4l4 4L9 19z" />
+    <path d="M14 6l4 4" />
+  </Icon>
+);

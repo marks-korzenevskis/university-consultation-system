@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import EmptyState from "../components/EmptyState.jsx";
 import ErrorMessage from "../components/ErrorMessage.jsx";
-import { PlusIcon, SearchIcon } from "../components/icons.jsx";
+import { PencilIcon, PlusIcon, SearchIcon } from "../components/icons.jsx";
 import Loader from "../components/Loader.jsx";
 import Modal from "../components/Modal.jsx";
 import Pagination from "../components/Pagination.jsx";
@@ -23,6 +23,7 @@ export default function UsersPage() {
   const [filters, setFilters] = useState(noFilters);
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false); // is the modal open?
+  const [editingId, setEditingId] = useState(null); // user being edited
 
   useEffect(() => {
     api
@@ -40,6 +41,11 @@ export default function UsersPage() {
     setCreating(false);
     changeFilters(noFilters); // so the new account is not hidden
     setAttempt(attempt + 1); // load the list again
+  }
+
+  function handleEdited() {
+    setEditingId(null);
+    setAttempt(attempt + 1); // filters and page stay as they are
   }
 
   // calculated on every render, so it needs no state of its own
@@ -73,7 +79,10 @@ export default function UsersPage() {
           </UserFilters>
           {visible.length > 0 ? (
             <>
-              <UserTable users={visible.slice(start, start + PAGE_SIZE)} />
+              <UserTable
+                users={visible.slice(start, start + PAGE_SIZE)}
+                onEdit={setEditingId}
+              />
               <Pagination
                 page={page}
                 pageSize={PAGE_SIZE}
@@ -107,7 +116,21 @@ export default function UsersPage() {
         >
           <UserForm
             onCancel={() => setCreating(false)}
-            onCreated={handleCreated}
+            onSaved={handleCreated}
+          />
+        </Modal>
+      )}
+
+      {editingId !== null && (
+        <Modal
+          title="Labot lietotāja kontu"
+          subtitle="Atjauno lietotāja informāciju."
+          onClose={() => setEditingId(null)}
+        >
+          <UserForm
+            userId={editingId}
+            onCancel={() => setEditingId(null)}
+            onSaved={handleEdited}
           />
         </Modal>
       )}
@@ -115,7 +138,7 @@ export default function UsersPage() {
   );
 }
 
-function UserTable({ users }) {
+function UserTable({ users, onEdit }) {
   return (
     <table className="users">
       <thead>
@@ -125,6 +148,7 @@ function UserTable({ users }) {
           <th>Uzvārds</th>
           <th>Loma</th>
           <th>Statuss</th>
+          <th>Darbības</th>
         </tr>
       </thead>
       <tbody>
@@ -145,6 +169,18 @@ function UserTable({ users }) {
               >
                 {user.isDeleted ? "Neaktīvs" : "Aktīvs"}
               </span>
+            </td>
+            <td className="users__actions">
+              <button
+                type="button"
+                className="icon-button"
+                aria-label={`Labot ${user.username ?? "dzēstu kontu"}`}
+                title={user.isDeleted ? "Dzēstu kontu nevar labot" : "Labot"}
+                disabled={user.isDeleted}
+                onClick={() => onEdit(user.id)}
+              >
+                <PencilIcon />
+              </button>
             </td>
           </tr>
         ))}
