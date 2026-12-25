@@ -4,12 +4,14 @@ import EmptyState from "../components/EmptyState.jsx";
 import ErrorMessage from "../components/ErrorMessage.jsx";
 import { SearchIcon } from "../components/icons.jsx";
 import Loader from "../components/Loader.jsx";
+import Pagination from "../components/Pagination.jsx";
 import UserFilters from "../components/UserFilters.jsx";
 import { filterUsers } from "../filterUsers.js";
 import { roles } from "../roles.js";
 import "./UsersPage.css";
 
 const noFilters = { search: "", role: "", status: "" };
+const PAGE_SIZE = 5; // users per page, as in PPA Fig. 24
 
 // User management, list part (PPS 3.1.10, PPA 5.9.1)
 export default function UsersPage() {
@@ -17,6 +19,7 @@ export default function UsersPage() {
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0); // changes when we retry
   const [filters, setFilters] = useState(noFilters);
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     api
@@ -32,6 +35,13 @@ export default function UsersPage() {
 
   // calculated on every render, so it needs no state of its own
   const visible = users && filterUsers(users, filters);
+  const start = (page - 1) * PAGE_SIZE;
+
+  // a new search starts from the first page
+  function changeFilters(next) {
+    setFilters(next);
+    setPage(1);
+  }
 
   return (
     <>
@@ -42,9 +52,17 @@ export default function UsersPage() {
       {!users && !error && <Loader />}
       {users && (
         <>
-          <UserFilters filters={filters} onChange={setFilters} />
+          <UserFilters filters={filters} onChange={changeFilters} />
           {visible.length > 0 ? (
-            <UserTable users={visible} />
+            <>
+              <UserTable users={visible.slice(start, start + PAGE_SIZE)} />
+              <Pagination
+                page={page}
+                pageSize={PAGE_SIZE}
+                total={visible.length}
+                onChange={setPage}
+              />
+            </>
           ) : (
             <EmptyState
               icon={<SearchIcon />}
@@ -54,7 +72,7 @@ export default function UsersPage() {
               <button
                 type="button"
                 className="button button--outline"
-                onClick={() => setFilters(noFilters)}
+                onClick={() => changeFilters(noFilters)}
               >
                 Notīrīt filtrus
               </button>
