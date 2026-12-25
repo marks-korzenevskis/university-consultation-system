@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
+import ErrorMessage from "../components/ErrorMessage.jsx";
 import Loader from "../components/Loader.jsx";
 import { roles } from "../roles.js";
 import "./UsersPage.css";
@@ -8,20 +9,26 @@ import "./UsersPage.css";
 export default function UsersPage() {
   const [users, setUsers] = useState(null); // null = still loading
   const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0); // changes when we retry
 
   useEffect(() => {
     api
       .get("/users")
       .then(setUsers)
       .catch((err) => setError(err.message));
-  }, []); // [] = run once, when the page is opened
+  }, [attempt]); // runs when the page is opened and on every retry
+
+  function retry() {
+    setError("");
+    setAttempt(attempt + 1);
+  }
 
   return (
     <>
       <h1>Lietotāji</h1>
       <p className="page__subtitle">Sistēmas lietotāju pārvaldība.</p>
 
-      {error && <p className="alert">{error}</p>}
+      {error && <ErrorMessage text={error} onRetry={retry} />}
       {!users && !error && <Loader />}
       {users && <UserTable users={users} />}
     </>

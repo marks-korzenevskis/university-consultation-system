@@ -1,0 +1,8 @@
+/* Colors come from .alert in index.css, only the layout is added here */
+.error-message {
+  display: flex;
+  flex-wrap: wrap; /* the button moves below the text on narrow screens */
+  gap: var(--space-md);
+  align-items: center;
+  justify-content: space-between;
+}
