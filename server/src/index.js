@@ -3,6 +3,8 @@ import { sessionMiddleware } from "./session.js";
 import { authRouter } from "./routes/auth.js";
 import { requireAuth, requireRole } from "./middleware/auth.js";
 import { usersRouter } from "./routes/users.js";
+import { studyProgramsRouter } from "./routes/studyPrograms.js";
+import { coursesRouter } from "./routes/courses.js";
 
 const app = express();
 const PORT = 3000;
@@ -17,6 +19,13 @@ app.use(sessionMiddleware);
 app.use("/api/auth", authRouter);
 
 app.use("/api/users", requireAuth, requireRole("admin"), usersRouter);
+app.use(
+  "/api/study-programs",
+  requireAuth,
+  requireRole("admin"),
+  studyProgramsRouter,
+);
+app.use("/api/courses", requireAuth, requireRole("admin"), coursesRouter);
 
 // Health check: confirms the server is running
 app.get("/api/health", (req, res) => {
