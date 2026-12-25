@@ -68,3 +68,9 @@
     animation: none;
   }
 }
+
+/* thicker check and cross inside the circle */
+.toast__icon svg {
+  display: block;
+  stroke-width: 3.5;
+}

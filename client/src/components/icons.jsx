@@ -86,3 +86,9 @@ export const TrashIcon = () => (
     <path d="M6 7l1 13h10l1-13M9 7V4h6v3" />
   </Icon>
 );
+
+export const CheckIcon = () => (
+  <Icon>
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </Icon>
+);
