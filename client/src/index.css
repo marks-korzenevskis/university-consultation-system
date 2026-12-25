@@ -79,6 +79,14 @@ button {
   background: var(--color-primary);
 }
 
+/* button with an icon before the text */
+.button--icon {
+  display: inline-flex;
+  gap: var(--space-sm);
+  align-items: center;
+  justify-content: center;
+}
+
 .button--outline {
   color: var(--color-text);
   background: var(--color-surface);

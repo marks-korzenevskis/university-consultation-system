@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import EmptyState from "../components/EmptyState.jsx";
 import ErrorMessage from "../components/ErrorMessage.jsx";
-import { SearchIcon } from "../components/icons.jsx";
+import { PlusIcon, SearchIcon } from "../components/icons.jsx";
 import Loader from "../components/Loader.jsx";
+import Modal from "../components/Modal.jsx";
 import Pagination from "../components/Pagination.jsx";
 import UserFilters from "../components/UserFilters.jsx";
 import { filterUsers } from "../filterUsers.js";
@@ -20,6 +21,7 @@ export default function UsersPage() {
   const [attempt, setAttempt] = useState(0); // changes when we retry
   const [filters, setFilters] = useState(noFilters);
   const [page, setPage] = useState(1);
+  const [creating, setCreating] = useState(false); // is the modal open?
 
   useEffect(() => {
     api
@@ -52,7 +54,16 @@ export default function UsersPage() {
       {!users && !error && <Loader />}
       {users && (
         <>
-          <UserFilters filters={filters} onChange={changeFilters} />
+          <UserFilters filters={filters} onChange={changeFilters}>
+            <button
+              type="button"
+              className="button button--primary button--icon"
+              onClick={() => setCreating(true)}
+            >
+              <PlusIcon />
+              Izveidot lietotāju
+            </button>
+          </UserFilters>
           {visible.length > 0 ? (
             <>
               <UserTable users={visible.slice(start, start + PAGE_SIZE)} />
@@ -79,6 +90,25 @@ export default function UsersPage() {
             </EmptyState>
           )}
         </>
+      )}
+
+      {creating && (
+        <Modal
+          title="Izveidot lietotāju"
+          subtitle="Pievieno jaunu sistēmas lietotāju."
+          onClose={() => setCreating(false)}
+        >
+          {/* the form comes in step 5.5 */}
+          <div className="modal__actions">
+            <button
+              type="button"
+              className="button button--outline"
+              onClick={() => setCreating(false)}
+            >
+              Atcelt
+            </button>
+          </div>
+        </Modal>
       )}
     </>
   );
