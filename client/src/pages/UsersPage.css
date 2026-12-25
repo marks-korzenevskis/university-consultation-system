@@ -18,6 +18,11 @@
   background: var(--color-background);
 }
 
+/* very long names wrap instead of pushing the table off the screen */
+.users td {
+  overflow-wrap: anywhere;
+}
+
 .icon-button {
   display: inline-flex;
   padding: 6px 14px;
@@ -55,7 +60,7 @@
 }
 
 /* Phones: every row becomes a card (PPS 3.2.2) */
-@media (max-width: 600px) {
+@media (max-width: 800px) {
   .users {
     display: block;
     background: none;
