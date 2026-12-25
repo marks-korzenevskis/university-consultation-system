@@ -1,11 +1,12 @@
-// Input checks for a new account (PPA 5.9). Never trust what the client sends.
+// Input checks for a new or edited account (PPA 5.9, 5.10).
+// Never trust what the client sends.
 const text = (value) => (typeof value === "string" ? value.trim() : "");
 const isPositiveInt = (value) =>
   Number.isInteger(value) && value > 0 && value <= 32767;
 
 const MAX_STUDY_YEAR = 6;
 
-export function validateUser(body) {
+export function validateUser(body, { isNew = true } = {}) {
   const data = {
     role: body.role,
     username: text(body.username),
@@ -40,10 +41,13 @@ export function validateUser(body) {
     errors.username =
       "Atļauti tikai burti a-z (bez garumzīmēm), cipari un . _ -";
 
-  if (!data.password.trim()) errors.password = "Aizpildiet šo lauku";
-  // bcrypt reads only 72 bytes, a letter like "ā" takes 2 bytes
-  else if (Buffer.byteLength(data.password) > 72)
-    errors.password = "Parole ir pārāk gara";
+  // when editing, an empty password means "keep the old one" (PPA 5.10)
+  if (isNew || data.password) {
+    if (!data.password.trim()) errors.password = "Aizpildiet šo lauku";
+    // bcrypt reads only 72 bytes, a letter like "ā" takes 2 bytes
+    else if (Buffer.byteLength(data.password) > 72)
+      errors.password = "Parole ir pārāk gara";
+  }
 
   if (data.role === "student") {
     if (!isPositiveInt(data.studyProgramId))
