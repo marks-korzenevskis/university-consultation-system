@@ -231,6 +231,29 @@ button {
 }
 
 /* ---------- Page layout ---------- */
+/* Area under the header, with the wave behind the content (PPA Fig. 24) */
+.content {
+  position: relative;
+  isolation: isolate; /* keeps z-index: -1 of the wave inside this block */
+}
+
+.content__wave {
+  top: 0;
+  right: 0;
+  z-index: -1;
+  width: clamp(160px, 24vw, 480px);
+  height: 240px;
+  stroke-width: 32px;
+  pointer-events: none; /* clicks go through */
+}
+
+@media (max-width: 600px) {
+  .content__wave {
+    height: 160px;
+    stroke-width: 20px;
+  }
+}
+
 .page {
   max-width: var(--page-width);
   margin: 0 auto;

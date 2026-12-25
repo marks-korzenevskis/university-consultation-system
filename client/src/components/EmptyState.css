@@ -1,0 +1,31 @@
+.empty {
+  padding: 48px var(--space-md);
+  text-align: center;
+  background: var(--color-surface);
+  border: 1px dashed var(--color-divider);
+  border-radius: var(--radius-lg);
+}
+
+.empty__icon {
+  display: inline-flex;
+  padding: 16px;
+  color: var(--color-primary);
+  background: var(--color-hover-bg);
+  border-radius: 50%;
+}
+
+.empty__title {
+  margin: var(--space-md) 0 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.empty__text {
+  margin: var(--space-sm) 0 0;
+  color: var(--color-muted);
+}
+
+/* A button passed as children gets some space above */
+.empty .button {
+  margin-top: var(--space-md);
+}

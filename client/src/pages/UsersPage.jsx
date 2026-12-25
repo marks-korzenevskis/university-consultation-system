@@ -1,18 +1,22 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
+import EmptyState from "../components/EmptyState.jsx";
 import ErrorMessage from "../components/ErrorMessage.jsx";
+import { SearchIcon } from "../components/icons.jsx";
 import Loader from "../components/Loader.jsx";
 import UserFilters from "../components/UserFilters.jsx";
 import { filterUsers } from "../filterUsers.js";
 import { roles } from "../roles.js";
 import "./UsersPage.css";
 
+const noFilters = { search: "", role: "", status: "" };
+
 // User management, list part (PPS 3.1.10, PPA 5.9.1)
 export default function UsersPage() {
   const [users, setUsers] = useState(null); // null = still loading
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0); // changes when we retry
-  const [filters, setFilters] = useState({ search: "", role: "", status: "" });
+  const [filters, setFilters] = useState(noFilters);
 
   useEffect(() => {
     api
@@ -42,7 +46,19 @@ export default function UsersPage() {
           {visible.length > 0 ? (
             <UserTable users={visible} />
           ) : (
-            <p>Neviens lietotājs netika atrasts.</p>
+            <EmptyState
+              icon={<SearchIcon />}
+              title="Neviens lietotājs netika atrasts"
+              text="Mēģiniet mainīt meklēšanu vai filtrus."
+            >
+              <button
+                type="button"
+                className="button button--outline"
+                onClick={() => setFilters(noFilters)}
+              >
+                Notīrīt filtrus
+              </button>
+            </EmptyState>
           )}
         </>
       )}
