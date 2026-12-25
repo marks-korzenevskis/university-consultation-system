@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
 import Logo from "../components/Logo.jsx";
+import Wave from "../components/Wave.jsx";
 import {
   EyeIcon,
   EyeOffIcon,
@@ -36,14 +37,7 @@ export default function LoginPage() {
 
   return (
     <div className="login">
-      <svg
-        className="login__wave"
-        viewBox="0 0 1920 1080"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path d="M0 10C270-8 420 190 600 330C850 525 1120 555 1360 665C1590 775 1660 1045 1920 1080" />
-      </svg>
+      <Wave className="login__wave" />
 
       <main className="login__card">
         <Logo />

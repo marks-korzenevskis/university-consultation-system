@@ -1,0 +1,26 @@
+.wave {
+  position: absolute;
+  fill: none;
+  stroke: var(--color-accent);
+  animation: wave-reveal 900ms ease-in-out both;
+}
+
+.wave path {
+  vector-effect: non-scaling-stroke; /* same thickness on every screen */
+}
+
+/* Uncover the wave from top to bottom */
+@keyframes wave-reveal {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wave {
+    animation: none;
+  }
+}

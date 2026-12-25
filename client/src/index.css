@@ -17,9 +17,18 @@
   --color-success: #15803d;
   --color-success-bg: #c6fdb3;
 
+  --color-student: #1d4ed8;
+  --color-student-bg: #dbeafe;
+  --color-teacher: #5b21b6;
+  --color-teacher-bg: #ede9fe;
+
+  --color-divider: #e5e7eb; /* thin lines between rows */
+
   --color-danger: #c62828;
   --color-danger-text: #7f1d1d;
   --color-danger-bg: #f8d7d3;
+
+  --page-width: 1280px; /* widest the page content gets */
 
   --radius-sm: 8px;
   --radius-lg: 18px;
@@ -167,9 +176,86 @@ button {
   margin: 4px 0 0;
 }
 
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  border-radius: 999px; /* pill shape */
+}
+
+.badge--student {
+  color: var(--color-student);
+  background: var(--color-student-bg);
+}
+
+.badge--teacher {
+  color: var(--color-teacher);
+  background: var(--color-teacher-bg);
+}
+
+.badge--active {
+  color: #166534;
+  background: var(--color-success-bg);
+}
+
+.badge--inactive {
+  color: var(--color-danger-text);
+  background: var(--color-danger-bg);
+}
+
+.select {
+  min-height: 44px;
+  padding: 0 44px 0 var(--space-md); /* room for the arrow on the right */
+  font: inherit;
+  color: var(--color-text);
+  appearance: none; /* removes the browser's own arrow */
+  background: var(--color-surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23333' stroke-width='2'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E")
+    no-repeat right var(--space-md) center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color var(--transition);
+}
+
+.select:focus-visible {
+  outline: 2px solid var(--color-primary);
+}
+
+@media (hover: hover) {
+  .select:hover {
+    border-color: var(--color-primary);
+  }
+}
+
 /* ---------- Page layout ---------- */
+/* Area under the header, with the wave behind the content (PPA Fig. 24) */
+.content {
+  position: relative;
+  isolation: isolate; /* keeps z-index: -1 of the wave inside this block */
+}
+
+.content__wave {
+  top: 0;
+  right: 0;
+  z-index: -1;
+  width: clamp(160px, 24vw, 480px);
+  height: 240px;
+  stroke-width: 32px;
+  pointer-events: none; /* clicks go through */
+}
+
+@media (max-width: 600px) {
+  .content__wave {
+    height: 160px;
+    stroke-width: 20px;
+  }
+}
+
 .page {
-  max-width: 960px;
+  max-width: var(--page-width);
   margin: 0 auto;
   padding: var(--space-md);
 }

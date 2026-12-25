@@ -1,0 +1,29 @@
+.user-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.user-filters__search {
+  flex: 1; /* takes all the free space */
+  min-width: 280px;
+  background: var(--color-surface);
+}
+
+.user-filters .select {
+  min-width: 180px;
+}
+
+/* Phones: one control per row */
+@media (max-width: 600px) {
+  .user-filters {
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .user-filters__search {
+    flex: none;
+    min-width: 0;
+  }
+}
