@@ -28,6 +28,8 @@
   --color-danger-text: #7f1d1d;
   --color-danger-bg: #f8d7d3;
 
+  --page-width: 1280px; /* widest the page content gets */
+
   --radius-sm: 8px;
   --radius-lg: 18px;
 
@@ -36,8 +38,6 @@
   --space-sm: 8px;
   --space-md: 16px;
   --space-lg: 24px;
-
-  --page-width: 1280px; /* widest the page content gets */
 
   font-family: Roboto, "Segoe UI", system-ui, sans-serif;
 }
@@ -203,6 +203,31 @@ button {
 .badge--inactive {
   color: var(--color-danger-text);
   background: var(--color-danger-bg);
+}
+
+.select {
+  min-height: 44px;
+  padding: 0 44px 0 var(--space-md); /* room for the arrow on the right */
+  font: inherit;
+  color: var(--color-text);
+  appearance: none; /* removes the browser's own arrow */
+  background: var(--color-surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23333' stroke-width='2'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E")
+    no-repeat right var(--space-md) center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color var(--transition);
+}
+
+.select:focus-visible {
+  outline: 2px solid var(--color-primary);
+}
+
+@media (hover: hover) {
+  .select:hover {
+    border-color: var(--color-primary);
+  }
 }
 
 /* ---------- Page layout ---------- */

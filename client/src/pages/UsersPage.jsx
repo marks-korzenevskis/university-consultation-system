@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import ErrorMessage from "../components/ErrorMessage.jsx";
 import Loader from "../components/Loader.jsx";
+import UserFilters from "../components/UserFilters.jsx";
+import { filterUsers } from "../filterUsers.js";
 import { roles } from "../roles.js";
 import "./UsersPage.css";
 
@@ -10,6 +12,7 @@ export default function UsersPage() {
   const [users, setUsers] = useState(null); // null = still loading
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0); // changes when we retry
+  const [filters, setFilters] = useState({ search: "", role: "", status: "" });
 
   useEffect(() => {
     api
@@ -23,6 +26,9 @@ export default function UsersPage() {
     setAttempt(attempt + 1);
   }
 
+  // calculated on every render, so it needs no state of its own
+  const visible = users && filterUsers(users, filters);
+
   return (
     <>
       <h1>Lietotāji</h1>
@@ -30,7 +36,16 @@ export default function UsersPage() {
 
       {error && <ErrorMessage text={error} onRetry={retry} />}
       {!users && !error && <Loader />}
-      {users && <UserTable users={users} />}
+      {users && (
+        <>
+          <UserFilters filters={filters} onChange={setFilters} />
+          {visible.length > 0 ? (
+            <UserTable users={visible} />
+          ) : (
+            <p>Neviens lietotājs netika atrasts.</p>
+          )}
+        </>
+      )}
     </>
   );
 }

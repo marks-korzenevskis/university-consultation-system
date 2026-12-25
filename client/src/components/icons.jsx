@@ -46,3 +46,10 @@ export const EyeOffIcon = () => (
     <path d="M3 3l18 18" />
   </Icon>
 );
+
+export const SearchIcon = () => (
+  <Icon>
+    <circle cx="11" cy="11" r="7" />
+    <path d="M21 21l-4.5-4.5" />
+  </Icon>
+);

@@ -20,3 +20,9 @@ Decisions that clarify or differ from them are recorded here.
 - **Date:** 2026-12-23
 - **Context:** PPS/PPA require a session but not a mechanism.
 - **Decision:** `express-session` with sessions stored in PostgreSQL (`session` table), not JWT.
+
+## D-004: User list search, filters, sorting, pagination
+
+- **Date:** 2026-12-25
+- **Context:** PPA Fig. 24 shows them, the PPS/PPA text does not require them.
+- **Decision:** Implement them in the browser for the user list.
