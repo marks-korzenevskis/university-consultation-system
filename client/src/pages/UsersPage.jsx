@@ -1,13 +1,20 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
+import ConfirmDialog from "../components/ConfirmDialog.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import ErrorMessage from "../components/ErrorMessage.jsx";
-import { PencilIcon, PlusIcon, SearchIcon } from "../components/icons.jsx";
+import {
+  PencilIcon,
+  PlusIcon,
+  SearchIcon,
+  TrashIcon,
+} from "../components/icons.jsx";
 import Loader from "../components/Loader.jsx";
 import Modal from "../components/Modal.jsx";
 import Pagination from "../components/Pagination.jsx";
 import UserFilters from "../components/UserFilters.jsx";
 import UserForm from "../components/UserForm.jsx";
+import { useToast } from "../context/ToastContext.jsx";
 import { filterUsers } from "../filterUsers.js";
 import { roles } from "../roles.js";
 import "./UsersPage.css";
@@ -17,6 +24,7 @@ const PAGE_SIZE = 5; // users per page, as in PPA Fig. 24
 
 // User management, list part (PPS 3.1.10, PPA 5.9.1)
 export default function UsersPage() {
+  const showToast = useToast();
   const [users, setUsers] = useState(null); // null = still loading
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0); // changes when we retry
@@ -24,6 +32,7 @@ export default function UsersPage() {
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false); // is the modal open?
   const [editingId, setEditingId] = useState(null); // user being edited
+  const [deleting, setDeleting] = useState(null); // user to be deleted
 
   useEffect(() => {
     api
@@ -48,9 +57,24 @@ export default function UsersPage() {
     setAttempt(attempt + 1); // filters and page stay as they are
   }
 
+  // PPS 3.1.11, PPA 5.11
+  async function handleDelete() {
+    try {
+      await api.delete(`/users/${deleting.id}`);
+      showToast("success", "Konts dzēsts", `Konts "${deleting.username}"`);
+    } catch (err) {
+      showToast("error", "Neizdevās dzēst kontu", err.message);
+    }
+    setDeleting(null);
+    setAttempt(attempt + 1);
+  }
+
   // calculated on every render, so it needs no state of its own
   const visible = users && filterUsers(users, filters);
-  const start = (page - 1) * PAGE_SIZE;
+  // after a delete the last page may no longer exist
+  const lastPage = Math.max(1, Math.ceil((visible?.length ?? 0) / PAGE_SIZE));
+  const currentPage = Math.min(page, lastPage);
+  const start = (currentPage - 1) * PAGE_SIZE;
 
   // a new search starts from the first page
   function changeFilters(next) {
@@ -82,9 +106,10 @@ export default function UsersPage() {
               <UserTable
                 users={visible.slice(start, start + PAGE_SIZE)}
                 onEdit={setEditingId}
+                onDelete={setDeleting}
               />
               <Pagination
-                page={page}
+                page={currentPage}
                 pageSize={PAGE_SIZE}
                 total={visible.length}
                 onChange={setPage}
@@ -134,11 +159,25 @@ export default function UsersPage() {
           />
         </Modal>
       )}
+
+      {deleting && (
+        <ConfirmDialog
+          icon={<TrashIcon />}
+          title="Dzēst lietotāja kontu?"
+          confirmLabel="Dzēst kontu"
+          onConfirm={handleDelete}
+          onClose={() => setDeleting(null)}
+        >
+          Vai tiešām vēlies dzēst lietotāja “{deleting.username}” kontu? Tā
+          nākotnes konsultācijas un pieteikumi tiks atcelti. Šo darbību nevarēs
+          atcelt.
+        </ConfirmDialog>
+      )}
     </>
   );
 }
 
-function UserTable({ users, onEdit }) {
+function UserTable({ users, onEdit, onDelete }) {
   return (
     <table className="users">
       <thead>
@@ -180,6 +219,16 @@ function UserTable({ users, onEdit }) {
                 onClick={() => onEdit(user.id)}
               >
                 <PencilIcon />
+              </button>
+              <button
+                type="button"
+                className="icon-button icon-button--danger"
+                aria-label={`Dzēst ${user.username ?? "dzēstu kontu"}`}
+                title={user.isDeleted ? "Konts jau ir dzēsts" : "Dzēst"}
+                disabled={user.isDeleted}
+                onClick={() => onDelete(user)}
+              >
+                <TrashIcon />
               </button>
             </td>
           </tr>

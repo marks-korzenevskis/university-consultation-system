@@ -42,6 +42,18 @@
   }
 }
 
+.users__actions {
+  white-space: nowrap; /* the two buttons stay side by side */
+}
+
+.users__actions .icon-button + .icon-button {
+  margin-left: var(--space-sm);
+}
+
+.icon-button--danger {
+  color: var(--color-danger);
+}
+
 /* Phones: every row becomes a card (PPS 3.2.2) */
 @media (max-width: 600px) {
   .users {
@@ -102,6 +114,13 @@
 
   .users__actions {
     grid-area: actions;
+    display: flex; /* one above the other, the card is narrow */
+    flex-direction: column;
+    gap: 4px;
     margin-left: var(--space-sm);
+  }
+
+  .users__actions .icon-button + .icon-button {
+    margin-left: 0;
   }
 }
