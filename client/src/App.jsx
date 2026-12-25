@@ -3,6 +3,7 @@ import { useAuth } from "./context/AuthContext.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import PlaceholderPage from "./pages/PlaceholderPage.jsx";
+import UsersPage from "./pages/UsersPage.jsx";
 import { homePath } from "./roles.js";
 
 export default function App() {
@@ -54,15 +55,7 @@ export default function App() {
       </Route>
 
       <Route element={<ProtectedRoute role="admin" />}>
-        <Route
-          path="/users"
-          element={
-            <PlaceholderPage
-              title="Lietotāji"
-              subtitle="Sistēmas lietotāju pārvaldība."
-            />
-          }
-        />
+        <Route path="/users" element={<UsersPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to={fallback} replace />} />

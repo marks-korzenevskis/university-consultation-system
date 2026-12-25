@@ -17,6 +17,13 @@
   --color-success: #15803d;
   --color-success-bg: #c6fdb3;
 
+  --color-student: #1d4ed8;
+  --color-student-bg: #dbeafe;
+  --color-teacher: #5b21b6;
+  --color-teacher-bg: #ede9fe;
+
+  --color-divider: #e5e7eb; /* thin lines between rows */
+
   --color-danger: #c62828;
   --color-danger-text: #7f1d1d;
   --color-danger-bg: #f8d7d3;
@@ -29,6 +36,8 @@
   --space-sm: 8px;
   --space-md: 16px;
   --space-lg: 24px;
+
+  --page-width: 1280px; /* widest the page content gets */
 
   font-family: Roboto, "Segoe UI", system-ui, sans-serif;
 }
@@ -167,9 +176,38 @@ button {
   margin: 4px 0 0;
 }
 
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  border-radius: 999px; /* pill shape */
+}
+
+.badge--student {
+  color: var(--color-student);
+  background: var(--color-student-bg);
+}
+
+.badge--teacher {
+  color: var(--color-teacher);
+  background: var(--color-teacher-bg);
+}
+
+.badge--active {
+  color: #166534;
+  background: var(--color-success-bg);
+}
+
+.badge--inactive {
+  color: var(--color-danger-text);
+  background: var(--color-danger-bg);
+}
+
 /* ---------- Page layout ---------- */
 .page {
-  max-width: 960px;
+  max-width: var(--page-width);
   margin: 0 auto;
   padding: var(--space-md);
 }

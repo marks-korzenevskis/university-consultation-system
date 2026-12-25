@@ -1,0 +1,78 @@
+.users {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.1);
+  overflow: hidden; /* keeps the header inside the rounded corners */
+}
+
+.users th,
+.users td {
+  padding: 12px var(--space-md);
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.users th {
+  background: var(--color-background);
+}
+
+/* Phones: every row becomes a card (PPS 3.2.2) */
+@media (max-width: 600px) {
+  .users {
+    display: block;
+    background: none;
+    box-shadow: none;
+  }
+
+  .users thead {
+    display: none;
+  }
+
+  .users tbody {
+    display: grid;
+    gap: var(--space-sm);
+  }
+
+  .users tr {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    grid-template-areas:
+      "username username role status"
+      "first    last     role status";
+    align-items: center;
+    column-gap: 4px;
+    padding: 12px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-sm);
+  }
+
+  .users td {
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .users__username {
+    grid-area: username;
+    font-weight: 700;
+  }
+
+  .users__first {
+    grid-area: first;
+  }
+
+  .users__last {
+    grid-area: last;
+  }
+
+  .users__role {
+    grid-area: role;
+  }
+
+  .users__status {
+    grid-area: status;
+  }
+}
