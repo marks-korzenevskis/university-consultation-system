@@ -26,3 +26,15 @@ Decisions that clarify or differ from them are recorded here.
 - **Date:** 2026-12-25
 - **Context:** PPA Fig. 24 shows them (and column sorting), the PPS/PPA text does not require them.
 - **Decision:** Search, filters and pagination are done in the browser. Column sorting is not implemented in this version.
+
+## D-005: Study year range
+
+- **Date:** 2026-12-25
+- **Context:** The PPA only requires `study_year > 0`, so any large number is accepted.
+- **Decision:** The server and the form accept 1–6. The database constraint stays as in the PPA.
+
+## D-006: Username rules
+
+- **Date:** 2026-12-25
+- **Context:** PPS/PPA only require a unique username.
+- **Decision:** Only a–z, A–Z, 0–9, dot, underscore and hyphen (no spaces or diacritics). Uniqueness ignores letter case.

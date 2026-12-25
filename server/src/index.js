@@ -34,6 +34,13 @@ app.get("/api/health", (req, res) => {
 
 // Error handler: unexpected errors are logged, the user gets a short message
 app.use((error, req, res, next) => {
+  if (error.status >= 400 && error.status < 500) {
+    return res.status(error.status).json({ message: "Nederīgs pieprasījums" });
+  }
+  if (error.code === "P2002") {
+    // Prisma: unique value already taken
+    return res.status(409).json({ message: "Šāds ieraksts jau eksistē" });
+  }
   console.error(error);
   res.status(500).json({ message: "Servera kļūda" });
 });
