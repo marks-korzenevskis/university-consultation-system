@@ -7,6 +7,7 @@ import Loader from "../components/Loader.jsx";
 import Modal from "../components/Modal.jsx";
 import Pagination from "../components/Pagination.jsx";
 import UserFilters from "../components/UserFilters.jsx";
+import UserForm from "../components/UserForm.jsx";
 import { filterUsers } from "../filterUsers.js";
 import { roles } from "../roles.js";
 import "./UsersPage.css";
@@ -33,6 +34,12 @@ export default function UsersPage() {
   function retry() {
     setError("");
     setAttempt(attempt + 1);
+  }
+
+  function handleCreated() {
+    setCreating(false);
+    changeFilters(noFilters); // so the new account is not hidden
+    setAttempt(attempt + 1); // load the list again
   }
 
   // calculated on every render, so it needs no state of its own
@@ -98,16 +105,10 @@ export default function UsersPage() {
           subtitle="Pievieno jaunu sistēmas lietotāju."
           onClose={() => setCreating(false)}
         >
-          {/* the form comes in step 5.5 */}
-          <div className="modal__actions">
-            <button
-              type="button"
-              className="button button--outline"
-              onClick={() => setCreating(false)}
-            >
-              Atcelt
-            </button>
-          </div>
+          <UserForm
+            onCancel={() => setCreating(false)}
+            onCreated={handleCreated}
+          />
         </Modal>
       )}
     </>

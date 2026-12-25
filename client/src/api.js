@@ -6,6 +6,7 @@ async function request(path, options) {
   if (!res?.ok) {
     const error = new Error(data?.message ?? "Serveris nav pieejams");
     error.status = res?.status;
+    error.errors = data?.errors; // field errors of a form
     throw error;
   }
   return data;

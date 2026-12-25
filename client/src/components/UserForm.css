@@ -1,0 +1,126 @@
+.user-form {
+  margin-top: var(--space-lg);
+}
+
+/* fieldset groups related inputs; remove the browser's frame */
+.user-form fieldset {
+  margin: 0 0 var(--space-md);
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.user-form legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-weight: 700;
+}
+
+.user-form__roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-sm);
+}
+
+.user-form__courses legend {
+  font-weight: 400; /* same as the other labels */
+}
+
+.role-card {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    border-color var(--transition),
+    background-color var(--transition);
+}
+
+.role-card svg {
+  flex-shrink: 0;
+}
+
+.role-card:has(input:checked) {
+  color: var(--color-primary-dark);
+  background: var(--color-hover-bg);
+  border-color: var(--color-primary);
+}
+
+.role-card input {
+  accent-color: var(--color-primary);
+}
+
+.role-card small {
+  display: block;
+  color: var(--color-muted);
+}
+
+.user-form__heading {
+  margin: var(--space-lg) 0 12px;
+  font-size: 1.05rem;
+}
+
+/* a line separates the common part from the role part */
+.user-form__heading--divided {
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-divider);
+}
+
+.user-form__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-md);
+  align-items: start; /* a hint under one field does not stretch its neighbour */
+}
+
+.course-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 180px; /* many courses scroll */
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.course-list[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.course-list label {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.course-list label:has(input:checked) {
+  background: var(--color-hover-bg);
+}
+
+.course-list input {
+  accent-color: var(--color-primary);
+}
+
+@media (hover: hover) {
+  .role-card:hover {
+    border-color: var(--color-primary);
+  }
+
+  .course-list label:hover {
+    background: var(--color-hover-bg);
+  }
+}
+
+/* Phones: one column */
+@media (max-width: 480px) {
+  .user-form__roles,
+  .user-form__grid {
+    grid-template-columns: 1fr;
+  }
+}

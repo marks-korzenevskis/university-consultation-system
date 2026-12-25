@@ -1,5 +1,5 @@
 .modal {
-  width: min(540px, 100% - 32px);
+  width: min(600px, 100% - 32px);
   max-height: calc(100dvh - 32px); /* long forms scroll inside the window */
   padding: var(--space-lg);
   overflow-y: auto;
