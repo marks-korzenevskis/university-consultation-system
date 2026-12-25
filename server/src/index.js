@@ -3,6 +3,8 @@ import { sessionMiddleware } from "./session.js";
 import { authRouter } from "./routes/auth.js";
 import { requireAuth, requireRole } from "./middleware/auth.js";
 import { usersRouter } from "./routes/users.js";
+import { studyProgramsRouter } from "./routes/studyPrograms.js";
+import { coursesRouter } from "./routes/courses.js";
 
 const app = express();
 const PORT = 3000;
@@ -17,6 +19,13 @@ app.use(sessionMiddleware);
 app.use("/api/auth", authRouter);
 
 app.use("/api/users", requireAuth, requireRole("admin"), usersRouter);
+app.use(
+  "/api/study-programs",
+  requireAuth,
+  requireRole("admin"),
+  studyProgramsRouter,
+);
+app.use("/api/courses", requireAuth, requireRole("admin"), coursesRouter);
 
 // Health check: confirms the server is running
 app.get("/api/health", (req, res) => {
@@ -25,6 +34,13 @@ app.get("/api/health", (req, res) => {
 
 // Error handler: unexpected errors are logged, the user gets a short message
 app.use((error, req, res, next) => {
+  if (error.status >= 400 && error.status < 500) {
+    return res.status(error.status).json({ message: "Nederīgs pieprasījums" });
+  }
+  if (error.code === "P2002") {
+    // Prisma: unique value already taken
+    return res.status(409).json({ message: "Šāds ieraksts jau eksistē" });
+  }
   console.error(error);
   res.status(500).json({ message: "Servera kļūda" });
 });

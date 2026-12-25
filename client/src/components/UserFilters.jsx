@@ -2,7 +2,7 @@ import { SearchIcon } from "./icons.jsx";
 import "./UserFilters.css";
 
 // Search and filters above the user list (PPA Fig. 24, DECISIONS D-004)
-export default function UserFilters({ filters, onChange }) {
+export default function UserFilters({ filters, onChange, children }) {
   // returns a handler that changes one filter and keeps the others
   const set = (name) => (event) =>
     onChange({ ...filters, [name]: event.target.value });
@@ -41,6 +41,8 @@ export default function UserFilters({ filters, onChange }) {
         <option value="active">Aktīvs</option>
         <option value="inactive">Neaktīvs</option>
       </select>
+
+      {children}
     </div>
   );
 }

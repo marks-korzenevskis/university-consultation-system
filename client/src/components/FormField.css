@@ -1,0 +1,22 @@
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0; /* lets long select options shrink inside a grid */
+}
+
+.form-field label {
+  font-weight: 400;
+}
+
+.form-field__error {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-danger);
+}
+
+.form-field__hint {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-muted);
+}

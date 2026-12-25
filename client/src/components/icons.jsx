@@ -53,3 +53,22 @@ export const SearchIcon = () => (
     <path d="M21 21l-4.5-4.5" />
   </Icon>
 );
+
+export const PlusIcon = () => (
+  <Icon>
+    <path d="M12 5v14M5 12h14" />
+  </Icon>
+);
+
+export const CloseIcon = () => (
+  <Icon>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </Icon>
+);
+
+export const CapIcon = () => (
+  <Icon>
+    <path d="M2 9l10-5 10 5-10 5z" />
+    <path d="M6 11v5c3 3 9 3 12 0v-5M22 9v6" />
+  </Icon>
+);

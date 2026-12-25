@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import EmptyState from "../components/EmptyState.jsx";
 import ErrorMessage from "../components/ErrorMessage.jsx";
-import { SearchIcon } from "../components/icons.jsx";
+import { PlusIcon, SearchIcon } from "../components/icons.jsx";
 import Loader from "../components/Loader.jsx";
+import Modal from "../components/Modal.jsx";
 import Pagination from "../components/Pagination.jsx";
 import UserFilters from "../components/UserFilters.jsx";
+import UserForm from "../components/UserForm.jsx";
 import { filterUsers } from "../filterUsers.js";
 import { roles } from "../roles.js";
 import "./UsersPage.css";
@@ -20,6 +22,7 @@ export default function UsersPage() {
   const [attempt, setAttempt] = useState(0); // changes when we retry
   const [filters, setFilters] = useState(noFilters);
   const [page, setPage] = useState(1);
+  const [creating, setCreating] = useState(false); // is the modal open?
 
   useEffect(() => {
     api
@@ -31,6 +34,12 @@ export default function UsersPage() {
   function retry() {
     setError("");
     setAttempt(attempt + 1);
+  }
+
+  function handleCreated() {
+    setCreating(false);
+    changeFilters(noFilters); // so the new account is not hidden
+    setAttempt(attempt + 1); // load the list again
   }
 
   // calculated on every render, so it needs no state of its own
@@ -52,7 +61,16 @@ export default function UsersPage() {
       {!users && !error && <Loader />}
       {users && (
         <>
-          <UserFilters filters={filters} onChange={changeFilters} />
+          <UserFilters filters={filters} onChange={changeFilters}>
+            <button
+              type="button"
+              className="button button--primary button--icon"
+              onClick={() => setCreating(true)}
+            >
+              <PlusIcon />
+              Izveidot lietotāju
+            </button>
+          </UserFilters>
           {visible.length > 0 ? (
             <>
               <UserTable users={visible.slice(start, start + PAGE_SIZE)} />
@@ -79,6 +97,19 @@ export default function UsersPage() {
             </EmptyState>
           )}
         </>
+      )}
+
+      {creating && (
+        <Modal
+          title="Izveidot lietotāju"
+          subtitle="Pievieno jaunu sistēmas lietotāju."
+          onClose={() => setCreating(false)}
+        >
+          <UserForm
+            onCancel={() => setCreating(false)}
+            onCreated={handleCreated}
+          />
+        </Modal>
       )}
     </>
   );
