@@ -24,4 +24,5 @@ export const api = {
   get: (path) => request(path),
   post: send("POST"),
   put: send("PUT"),
+  delete: (path) => request(path, { method: "DELETE" }),
 };

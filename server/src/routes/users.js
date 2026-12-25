@@ -1,5 +1,6 @@
 import bcrypt from "bcrypt";
 import { Router } from "express";
+import { notStartedYet } from "../dates.js";
 import { prisma } from "../db.js";
 import { validateUser } from "../validateUser.js";
 
@@ -138,6 +139,56 @@ usersRouter.put("/:id", async (req, res) => {
   });
 
   res.json(updated);
+});
+
+// Delete = deactivate and anonymize (PPS 3.1.11, PPA 5.11), D-007
+usersRouter.delete("/:id", async (req, res) => {
+  const user = await findUser(req.params.id);
+  if (!user) return res.status(404).json({ message: "Lietotājs nav atrasts" });
+  if (user.isDeleted) {
+    return res.status(409).json({ message: "Konts jau ir dzēsts" });
+  }
+
+  const upcoming = notStartedYet();
+
+  // All or nothing: if one step fails, the database stays unchanged
+  await prisma.$transaction([
+    // reservations of this student, or for this teacher's consultations
+    prisma.reservation.updateMany({
+      where: {
+        status: "active",
+        consultation: upcoming,
+        OR: [
+          { student: { userId: user.id } },
+          { consultation: { teacherId: user.id } },
+        ],
+      },
+      data: { status: "cancelled" },
+    }),
+    // for a student the next two match nothing
+    prisma.consultation.updateMany({
+      where: { teacherId: user.id, status: "active", ...upcoming },
+      data: { status: "cancelled" },
+    }),
+    prisma.consultationSchedule.updateMany({
+      where: { teacherId: user.id, status: "active" },
+      data: { status: "cancelled" },
+    }),
+    // the row stays, so history keeps its links
+    prisma.user.update({
+      where: { id: user.id },
+      data: {
+        isDeleted: true,
+        deletedAt: new Date(),
+        username: null,
+        passwordHash: null,
+        firstName: null,
+        lastName: null,
+      },
+    }),
+  ]);
+
+  res.json({ message: "Konts dzēsts" });
 });
 
 // A student or teacher by the id from the URL, or null

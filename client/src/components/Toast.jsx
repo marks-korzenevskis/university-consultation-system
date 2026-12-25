@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { CheckIcon, CloseIcon } from "./icons.jsx";
 import "./Toast.css";
 
 // Notification in the top right corner (PPA figures 9 and 10)
@@ -14,7 +15,7 @@ export default function Toast({ type, title, text, onClose }) {
       role={type === "error" ? "alert" : "status"}
     >
       <span className="toast__icon" aria-hidden="true">
-        {type === "error" ? "✕" : "✓"}
+        {type === "error" ? <CloseIcon /> : <CheckIcon />}
       </span>
       <div>
         <strong>{title}</strong>
@@ -26,7 +27,7 @@ export default function Toast({ type, title, text, onClose }) {
         onClick={onClose}
         aria-label="Aizvērt"
       >
-        ✕
+        <CloseIcon />
       </button>
     </div>
   );

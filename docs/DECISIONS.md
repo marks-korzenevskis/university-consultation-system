@@ -38,3 +38,9 @@ Decisions that clarify or differ from them are recorded here.
 - **Date:** 2026-12-25
 - **Context:** PPS/PPA only require a unique username.
 - **Decision:** Only a–z, A–Z, 0–9, dot, underscore and hyphen (no spaces or diacritics). Uniqueness ignores letter case.
+
+## D-007: Deleting an account
+
+- **Date:** 2026-12-26
+- **Context:** PPA 5.11 anonymizes the account but says nothing about its upcoming consultations and reservations.
+- **Decision:** Not yet started consultations, their reservations and the schedules of a deleted teacher are cancelled. Not yet started reservations of a deleted student are cancelled. Past records stay unchanged.

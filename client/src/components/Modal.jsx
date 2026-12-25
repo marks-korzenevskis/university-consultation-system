@@ -4,12 +4,19 @@ import "./Modal.css";
 
 // A window above the page, built on the browser's own <dialog> element.
 // The parent renders it only while it is open.
-export default function Modal({ title, subtitle, onClose, children }) {
+export default function Modal({
+  title,
+  subtitle,
+  className = "",
+  onClose,
+  children,
+}) {
   const dialogRef = useRef(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     dialog.showModal(); // darkens the page and keeps keyboard focus inside
+    dialog.querySelector("[data-autofocus]")?.focus(); // chosen first button
     return () => dialog.close();
   }, []);
 
@@ -20,7 +27,11 @@ export default function Modal({ title, subtitle, onClose, children }) {
   }
 
   return (
-    <dialog ref={dialogRef} className="modal" onCancel={handleCancel}>
+    <dialog
+      ref={dialogRef}
+      className={`modal ${className}`}
+      onCancel={handleCancel}
+    >
       <button
         type="button"
         className="modal__close"
@@ -29,7 +40,7 @@ export default function Modal({ title, subtitle, onClose, children }) {
       >
         <CloseIcon />
       </button>
-      <h2 className="modal__title">{title}</h2>
+      {title && <h2 className="modal__title">{title}</h2>}
       {subtitle && <p className="modal__subtitle">{subtitle}</p>}
       {children}
     </dialog>
