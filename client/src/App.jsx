@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router";
 import { useAuth } from "./context/AuthContext.jsx";
+import Loader from "./components/Loader.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import PlaceholderPage from "./pages/PlaceholderPage.jsx";
@@ -9,7 +10,7 @@ import { homePath } from "./roles.js";
 export default function App() {
   const { user, loading } = useAuth();
 
-  if (loading) return <p className="page">Ielādē...</p>;
+  if (loading) return <Loader />;
 
   // Where to send someone who is at an unknown or forbidden address
   const fallback = user ? homePath(user.role) : "/login";

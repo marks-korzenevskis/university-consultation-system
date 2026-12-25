@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
+import Loader from "../components/Loader.jsx";
 import { roles } from "../roles.js";
 import "./UsersPage.css";
 
@@ -21,7 +22,7 @@ export default function UsersPage() {
       <p className="page__subtitle">Sistēmas lietotāju pārvaldība.</p>
 
       {error && <p className="alert">{error}</p>}
-      {!users && !error && <p>Ielādē...</p>}
+      {!users && !error && <Loader />}
       {users && <UserTable users={users} />}
     </>
   );
