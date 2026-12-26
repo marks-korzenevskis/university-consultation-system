@@ -1,4 +1,5 @@
 .student-consultation {
+  position: relative; /* for the click area of the title */
   display: grid;
   grid-template-columns: 1fr auto; /* title takes the rest, badge its own width */
   grid-template-rows: auto 1fr auto; /* the details row takes the spare height */
@@ -60,15 +61,34 @@
   grid-column: 1 / -1; /* full width, always at the bottom */
 }
 
-/* "Pieteikts" is a state, not an action (PPA Fig. 11) */
-.student-consultation .button--reserved {
-  color: var(--color-primary-dark);
-  background: var(--color-surface);
-  border-color: var(--color-primary);
-  opacity: 1;
-  cursor: default;
+/* the title button looks like plain text */
+.student-consultation__open {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
 }
 
-.student-consultation .button--primary:disabled {
-  cursor: not-allowed;
+/* an invisible layer over the whole card: a click anywhere opens it */
+.student-consultation__open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+}
+
+.student-consultation__open:focus-visible {
+  outline: none;
+}
+
+.student-consultation__open:focus-visible::after {
+  outline: 2px solid var(--color-primary);
+}
+
+/* "Pieteikties" stays above that layer */
+.student-consultation .button {
+  position: relative;
+  z-index: 1;
 }

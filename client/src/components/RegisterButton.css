@@ -1,0 +1,14 @@
+/* "Pieteikts" is a state, not an action (PPA Fig. 11) */
+.button--reserved,
+.button--reserved:disabled {
+  color: var(--color-primary-dark);
+  background: var(--color-surface);
+  border-color: var(--color-primary);
+  opacity: 1;
+  cursor: default;
+}
+
+/* a full consultation */
+.button--register:disabled {
+  cursor: not-allowed;
+}
