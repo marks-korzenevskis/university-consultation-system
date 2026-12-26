@@ -77,6 +77,16 @@ function findOwnUpcoming(idText, teacherId) {
   });
 }
 
+// null if the id is wrong, the schedule is someone else's or cancelled
+function findOwnSchedule(idText, teacherId) {
+  const id = Number(idText);
+  if (!Number.isInteger(id) || id < 1 || id > 2147483647) return null;
+
+  return prisma.consultationSchedule.findFirst({
+    where: { id, teacherId, status: "active" },
+  });
+}
+
 // the teacher may use only their own courses
 async function checkCourse(data, errors, teacherId) {
   if (errors.courseId) return;
@@ -206,7 +216,9 @@ myConsultationsRouter.delete("/:id", async (req, res) => {
     return res.status(404).json({ message: "Konsultācija nav atrasta" });
   }
 
-  // both or neither: a cancelled consultation has no active reservations
+  // both or neither: a cancelled consultation has no active reservations.
+  // The consultation goes first: that locks its row, so a student who is
+  // signing up right now (D-001) finishes before the reservations are read
   await prisma.$transaction([
     prisma.consultation.update({
       where: { id: consultation.id },
@@ -217,6 +229,38 @@ myConsultationsRouter.delete("/:id", async (req, res) => {
       data: { status: "cancelled" },
     }),
   ]);
+
+  res.status(204).end();
+});
+
+// Cancel a whole schedule (PPA 5.8): the schedule, its consultations that have
+// not started yet and their reservations. Past consultations stay as they were.
+myConsultationsRouter.delete("/schedules/:id", async (req, res) => {
+  const schedule = await findOwnSchedule(req.params.id, req.user.id);
+  if (!schedule) {
+    return res.status(404).json({ message: "Grafiks nav atrasts" });
+  }
+
+  // one transaction: if any step fails, nothing is cancelled
+  await prisma.$transaction(async (tx) => {
+    await tx.consultationSchedule.update({
+      where: { id: schedule.id },
+      data: { status: "cancelled" },
+    });
+    // consultations before reservations, for the same reason as above
+    const cancelled = await tx.consultation.updateManyAndReturn({
+      where: { scheduleId: schedule.id, status: "active", ...notStartedYet() },
+      data: { status: "cancelled" },
+      select: { id: true },
+    });
+    await tx.reservation.updateMany({
+      where: {
+        consultationId: { in: cancelled.map((item) => item.id) },
+        status: "active",
+      },
+      data: { status: "cancelled" },
+    });
+  });
 
   res.status(204).end();
 });
