@@ -1,0 +1,48 @@
+import { formatDate } from "../formatDate.js";
+import { CalendarIcon, ClockIcon, PinIcon, UserIcon } from "./icons.jsx";
+import "./StudentConsultationCard.css";
+
+// One consultation as a student sees it (PPA Fig. 6)
+export default function StudentConsultationCard({
+  consultation,
+  badge,
+  action,
+  onOpen,
+}) {
+  const { courseName, teacherName, date, startTime, endTime, location } =
+    consultation;
+  return (
+    <article className="student-consultation">
+      <h2 className="student-consultation__course">
+        {/* a real button, so the card can also be opened with the keyboard */}
+        <button
+          type="button"
+          className="student-consultation__open"
+          onClick={() => onOpen(consultation.id)}
+        >
+          {courseName}
+        </button>
+      </h2>
+      {badge}
+      <ul className="student-consultation__details">
+        <li>
+          <UserIcon />
+          {teacherName}
+        </li>
+        <li>
+          <CalendarIcon />
+          {formatDate(date)}
+        </li>
+        <li>
+          <ClockIcon />
+          {startTime} – {endTime}
+        </li>
+        <li>
+          <PinIcon />
+          {location}
+        </li>
+      </ul>
+      {action}
+    </article>
+  );
+}

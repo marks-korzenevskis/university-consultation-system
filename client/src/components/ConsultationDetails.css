@@ -1,0 +1,60 @@
+.details__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-md);
+}
+
+.details__header h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.details__list {
+  display: grid;
+  gap: 12px;
+  margin: var(--space-md) 0 0;
+}
+
+/* icon on the left, the name above its value */
+.details__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 12px;
+}
+
+.details__icon {
+  grid-row: span 2; /* as tall as the two lines next to it */
+  display: flex;
+  padding: 9px;
+  color: var(--color-primary);
+  background: var(--color-hover-bg);
+  border-radius: var(--radius-sm);
+}
+
+.details__row dt {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.details__row dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.details__heading {
+  margin: var(--space-lg) 0 var(--space-sm);
+}
+
+.details__comment {
+  margin: 0;
+  padding: 12px var(--space-md);
+  white-space: pre-line; /* keeps the teacher's line breaks */
+  overflow-wrap: anywhere;
+  background: var(--color-background);
+  border-radius: var(--radius-sm);
+}

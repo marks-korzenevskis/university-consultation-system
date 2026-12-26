@@ -2,9 +2,10 @@ import { Navigate, Route, Routes } from "react-router";
 import { useAuth } from "./context/AuthContext.jsx";
 import Loader from "./components/Loader.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import ConsultationsPage from "./pages/ConsultationsPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import MyConsultationsPage from "./pages/MyConsultationsPage.jsx";
-import PlaceholderPage from "./pages/PlaceholderPage.jsx";
+import ReservationsPage from "./pages/ReservationsPage.jsx";
 import UsersPage from "./pages/UsersPage.jsx";
 import { homePath } from "./roles.js";
 
@@ -24,24 +25,8 @@ export default function App() {
       />
 
       <Route element={<ProtectedRoute role="student" />}>
-        <Route
-          path="/consultations"
-          element={
-            <PlaceholderPage
-              title="Pieejamās konsultācijas"
-              subtitle="Apskati savām studijām pieejamās konsultācijas un piesakies uz tām."
-            />
-          }
-        />
-        <Route
-          path="/reservations"
-          element={
-            <PlaceholderPage
-              title="Mani pieteikumi"
-              subtitle="Konsultāciju saraksts, kurām tu esi pieteicies."
-            />
-          }
-        />
+        <Route path="/consultations" element={<ConsultationsPage />} />
+        <Route path="/reservations" element={<ReservationsPage />} />
       </Route>
 
       <Route element={<ProtectedRoute role="teacher" />}>

@@ -1,0 +1,101 @@
+.student-consultation {
+  position: relative; /* for the click area of the title */
+  display: grid;
+  grid-template-columns: 1fr auto; /* title takes the rest, badge its own width */
+  grid-template-rows: auto 1fr auto; /* the details row takes the spare height */
+  gap: 12px;
+  align-items: start;
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider);
+  border-top: 4px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.1);
+  transition:
+    transform var(--transition),
+    box-shadow var(--transition);
+}
+
+/* the card lifts a little, only where there is a mouse */
+@media (hover: hover) {
+  .student-consultation:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.12);
+  }
+}
+
+.student-consultation__course {
+  min-width: 0;
+  margin: 0;
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+.student-consultation__details {
+  grid-column: 1 / -1; /* the whole width, under the title and the badge */
+  align-self: stretch;
+  display: grid;
+  gap: 10px;
+  align-content: start; /* rows stay together at the top */
+  margin: 0;
+  padding: 12px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--color-divider);
+}
+
+.student-consultation__details li {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.student-consultation__details svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  /* color: var(--color-primary); */
+}
+
+.student-consultation .button {
+  grid-column: 1 / -1; /* full width, always at the bottom */
+}
+
+/* the title button looks like plain text */
+.student-consultation__open {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+}
+
+/* an invisible layer over the whole card: a click anywhere opens it */
+.student-consultation__open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+}
+
+.student-consultation__open:focus-visible {
+  outline: none;
+}
+
+.student-consultation__open:focus-visible::after {
+  outline: 2px solid var(--color-primary);
+}
+
+/* "Pieteikties" stays above that layer */
+.student-consultation .button {
+  position: relative;
+  z-index: 1;
+}
+
+/* as many columns as fit, each at least 320px wide */
+.consultation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: var(--space-md);
+}
