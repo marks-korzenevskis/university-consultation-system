@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
+import ConsultationDetails from "../components/ConsultationDetails.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import ErrorMessage from "../components/ErrorMessage.jsx";
 import { SearchIcon } from "../components/icons.jsx";
@@ -17,6 +18,7 @@ export default function ConsultationsPage() {
   const [attempt, setAttempt] = useState(0); // changes when we retry
   const [courseId, setCourseId] = useState(""); // "" = all courses
   const [onlyFree, setOnlyFree] = useState(true); // on by default (PPA Fig. 6)
+  const [openId, setOpenId] = useState(null); // details window
 
   useEffect(() => {
     api
@@ -42,6 +44,7 @@ export default function ConsultationsPage() {
     } catch (err) {
       showToast("error", "Neveiksmīga pieteikšanās", err.message);
     }
+    setOpenId(null); // the message would be hidden behind the window
     // load again: the places changed, also after an error
     setAttempt((current) => current + 1);
   }
@@ -52,6 +55,9 @@ export default function ConsultationsPage() {
       (!courseId || item.courseId === Number(courseId)) &&
       (!onlyFree || item.participants < item.maxParticipants),
   );
+
+  // looked up in the loaded list, so it is always up to date
+  const opened = data?.consultations.find((item) => item.id === openId);
 
   return (
     <>
@@ -102,6 +108,7 @@ export default function ConsultationsPage() {
                     key={consultation.id}
                     consultation={consultation}
                     onRegister={handleRegister}
+                    onOpen={setOpenId}
                   />
                 ))}
               </div>
@@ -114,6 +121,14 @@ export default function ConsultationsPage() {
             />
           )}
         </>
+      )}
+
+      {opened && (
+        <ConsultationDetails
+          consultation={opened}
+          onRegister={handleRegister}
+          onClose={() => setOpenId(null)}
+        />
       )}
     </>
   );
