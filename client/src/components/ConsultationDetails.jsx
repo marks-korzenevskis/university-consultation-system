@@ -7,16 +7,11 @@ import {
   UsersIcon,
 } from "./icons.jsx";
 import Modal from "./Modal.jsx";
-import RegisterButton from "./RegisterButton.jsx";
 import SeatsBadge from "./SeatsBadge.jsx";
 import "./ConsultationDetails.css";
 
 // Everything about one consultation (PPA Fig. 7)
-export default function ConsultationDetails({
-  consultation,
-  onRegister,
-  onClose,
-}) {
+export default function ConsultationDetails({ consultation, action, onClose }) {
   const rows = [
     { label: "Pasniedzējs", value: consultation.teacherName, Icon: UserIcon },
     {
@@ -72,7 +67,7 @@ export default function ConsultationDetails({
         >
           Aizvērt
         </button>
-        <RegisterButton consultation={consultation} onRegister={onRegister} />
+        {action}
       </div>
     </Modal>
   );

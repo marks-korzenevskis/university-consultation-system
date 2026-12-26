@@ -1,13 +1,12 @@
 import { formatDate } from "../formatDate.js";
 import { CalendarIcon, ClockIcon, PinIcon, UserIcon } from "./icons.jsx";
-import RegisterButton from "./RegisterButton.jsx";
-import SeatsBadge from "./SeatsBadge.jsx";
 import "./StudentConsultationCard.css";
 
 // One consultation as a student sees it (PPA Fig. 6)
 export default function StudentConsultationCard({
   consultation,
-  onRegister,
+  badge,
+  action,
   onOpen,
 }) {
   const { courseName, teacherName, date, startTime, endTime, location } =
@@ -24,7 +23,7 @@ export default function StudentConsultationCard({
           {courseName}
         </button>
       </h2>
-      <SeatsBadge consultation={consultation} />
+      {badge}
       <ul className="student-consultation__details">
         <li>
           <UserIcon />
@@ -43,7 +42,7 @@ export default function StudentConsultationCard({
           {location}
         </li>
       </ul>
-      <RegisterButton consultation={consultation} onRegister={onRegister} />
+      {action}
     </article>
   );
 }

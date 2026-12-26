@@ -5,6 +5,8 @@ import EmptyState from "../components/EmptyState.jsx";
 import ErrorMessage from "../components/ErrorMessage.jsx";
 import { SearchIcon } from "../components/icons.jsx";
 import Loader from "../components/Loader.jsx";
+import RegisterButton from "../components/RegisterButton.jsx";
+import SeatsBadge from "../components/SeatsBadge.jsx";
 import StudentConsultationCard from "../components/StudentConsultationCard.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { pluralize } from "../pluralize.js";
@@ -107,7 +109,13 @@ export default function ConsultationsPage() {
                   <StudentConsultationCard
                     key={consultation.id}
                     consultation={consultation}
-                    onRegister={handleRegister}
+                    badge={<SeatsBadge consultation={consultation} />}
+                    action={
+                      <RegisterButton
+                        consultation={consultation}
+                        onRegister={handleRegister}
+                      />
+                    }
                     onOpen={setOpenId}
                   />
                 ))}
@@ -126,7 +134,9 @@ export default function ConsultationsPage() {
       {opened && (
         <ConsultationDetails
           consultation={opened}
-          onRegister={handleRegister}
+          action={
+            <RegisterButton consultation={opened} onRegister={handleRegister} />
+          }
           onClose={() => setOpenId(null)}
         />
       )}
