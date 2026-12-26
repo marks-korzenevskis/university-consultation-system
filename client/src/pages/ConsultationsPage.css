@@ -51,10 +51,3 @@
 .switch input:checked::before {
   transform: translateX(18px);
 }
-
-/* as many columns as fit, each at least 320px wide */
-.consultation-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
-  gap: var(--space-md);
-}

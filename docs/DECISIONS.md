@@ -56,3 +56,9 @@ Decisions that clarify or differ from them are recorded here.
 - **Date:** 2026-12-26
 - **Context:** PPS 3.1.7 does not list the course among editable fields, PPA 5.7 lists it as an input.
 - **Decision:** The course of an existing consultation cannot be changed (PPS). Only consultations that have not started yet can be edited.
+
+## D-010: Which reservations a student sees
+
+- **Date:** 2026-12-26
+- **Context:** PPS 3.1.4 lists active reservations but does not say what happens after the consultation has taken place.
+- **Decision:** "Mani pieteikumi" shows active reservations of consultations that have not started yet.

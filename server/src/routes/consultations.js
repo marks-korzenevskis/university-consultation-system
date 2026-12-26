@@ -5,6 +5,32 @@ import { prisma } from "../db.js";
 // What a student sees: only consultations that match their studies
 export const consultationsRouter = Router();
 
+const include = {
+  course: true,
+  teacher: true,
+  // the active reservations: their number, and is one of them mine?
+  reservations: { where: { status: "active" } },
+};
+const orderBy = [{ consultationDate: "asc" }, { startTime: "asc" }];
+
+function toClient(item, studentId) {
+  return {
+    id: item.id,
+    courseId: item.courseId,
+    courseName: item.course.name,
+    // only the name, never the whole user row
+    teacherName: `${item.teacher.firstName} ${item.teacher.lastName}`,
+    date: item.consultationDate.toISOString().slice(0, 10),
+    startTime: item.startTime.toISOString().slice(11, 16),
+    endTime: item.endTime.toISOString().slice(11, 16),
+    location: item.location,
+    comment: item.comment,
+    maxParticipants: item.maxParticipants,
+    participants: item.reservations.length,
+    reserved: item.reservations.some((r) => r.studentId === studentId),
+  };
+}
+
 // Courses of the student's study program and year (program_courses, PPA 5.2)
 async function studentCourses(student) {
   return prisma.course.findMany({
@@ -33,33 +59,31 @@ consultationsRouter.get("/", async (req, res) => {
       courseId: { in: courses.map((course) => course.id) },
       ...notStartedYet(),
     },
-    include: {
-      course: true,
-      teacher: true,
-      // the active reservations: their number, and is one of them mine?
-      reservations: { where: { status: "active" } },
-    },
-    orderBy: [{ consultationDate: "asc" }, { startTime: "asc" }],
+    include,
+    orderBy,
   });
 
   res.json({
     courses,
-    consultations: consultations.map((item) => ({
-      id: item.id,
-      courseId: item.courseId,
-      courseName: item.course.name,
-      // only the name, never the whole user row
-      teacherName: `${item.teacher.firstName} ${item.teacher.lastName}`,
-      date: item.consultationDate.toISOString().slice(0, 10),
-      startTime: item.startTime.toISOString().slice(11, 16),
-      endTime: item.endTime.toISOString().slice(11, 16),
-      location: item.location,
-      comment: item.comment,
-      maxParticipants: item.maxParticipants,
-      participants: item.reservations.length,
-      reserved: item.reservations.some((r) => r.studentId === student.id),
-    })),
+    consultations: consultations.map((item) => toClient(item, student.id)),
   });
+});
+
+// Own active reservations of upcoming consultations (PPS 3.1.4, PPA 5.4)
+consultationsRouter.get("/reserved", async (req, res) => {
+  const student = await prisma.student.findUnique({
+    where: { userId: req.user.id },
+  });
+  const consultations = await prisma.consultation.findMany({
+    where: {
+      status: "active",
+      reservations: { some: { studentId: student.id, status: "active" } },
+      ...notStartedYet(),
+    },
+    include,
+    orderBy,
+  });
+  res.json(consultations.map((item) => toClient(item, student.id)));
 });
 
 // Register for a consultation (PPS 3.1.3, PPA 5.3)

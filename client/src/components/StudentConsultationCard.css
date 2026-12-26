@@ -54,7 +54,7 @@
   flex-shrink: 0;
   width: 18px;
   height: 18px;
-  color: var(--color-primary);
+  /* color: var(--color-primary); */
 }
 
 .student-consultation .button {
