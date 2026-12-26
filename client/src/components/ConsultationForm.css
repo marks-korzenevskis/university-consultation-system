@@ -1,0 +1,47 @@
+.consultation-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+
+/* date and both times side by side */
+.consultation-form__row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr; /* the date gets twice the width */
+  gap: var(--space-md);
+  align-items: start;
+}
+
+/* the gap of the form already gives enough space above the buttons */
+.consultation-form .modal__actions {
+  margin-top: var(--space-sm);
+}
+
+.consultation-form__comment {
+  padding: 12px var(--space-md);
+  font: inherit;
+  color: var(--color-text);
+  resize: vertical; /* only the height can be changed */
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.consultation-form__comment:focus {
+  outline: 2px solid var(--color-primary);
+}
+
+.consultation-form__comment[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+/* Phones: the date on its own row, the two times below it */
+@media (max-width: 480px) {
+  .consultation-form__row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .consultation-form__row > :first-child {
+    grid-column: 1 / -1; /* from the first to the last column */
+  }
+}

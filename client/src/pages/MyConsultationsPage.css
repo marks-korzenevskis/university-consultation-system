@@ -1,3 +1,18 @@
+/* title on the left, button on the right; wraps on narrow screens */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-md);
+}
+
+.page-header h1,
+.page-header .page__subtitle {
+  margin-bottom: 0;
+}
+
 .consultation-list {
   display: grid;
   gap: var(--space-sm);
