@@ -5,6 +5,7 @@ import { requireAuth, requireRole } from "./middleware/auth.js";
 import { usersRouter } from "./routes/users.js";
 import { studyProgramsRouter } from "./routes/studyPrograms.js";
 import { coursesRouter } from "./routes/courses.js";
+import { myConsultationsRouter } from "./routes/myConsultations.js";
 
 const app = express();
 const PORT = 3000;
@@ -26,6 +27,13 @@ app.use(
   studyProgramsRouter,
 );
 app.use("/api/courses", requireAuth, requireRole("admin"), coursesRouter);
+
+app.use(
+  "/api/my-consultations",
+  requireAuth,
+  requireRole("teacher"),
+  myConsultationsRouter,
+);
 
 // Health check: confirms the server is running
 app.get("/api/health", (req, res) => {

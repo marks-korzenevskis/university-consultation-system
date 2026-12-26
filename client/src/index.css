@@ -208,6 +208,11 @@ button {
   background: var(--color-success-bg);
 }
 
+.badge--single {
+  color: var(--color-primary-dark);
+  background: var(--color-hover-bg);
+}
+
 .badge--inactive {
   color: var(--color-danger-text);
   background: var(--color-danger-bg);

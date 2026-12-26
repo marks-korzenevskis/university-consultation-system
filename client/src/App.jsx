@@ -3,6 +3,7 @@ import { useAuth } from "./context/AuthContext.jsx";
 import Loader from "./components/Loader.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
+import MyConsultationsPage from "./pages/MyConsultationsPage.jsx";
 import PlaceholderPage from "./pages/PlaceholderPage.jsx";
 import UsersPage from "./pages/UsersPage.jsx";
 import { homePath } from "./roles.js";
@@ -44,15 +45,7 @@ export default function App() {
       </Route>
 
       <Route element={<ProtectedRoute role="teacher" />}>
-        <Route
-          path="/my-consultations"
-          element={
-            <PlaceholderPage
-              title="Manas konsultācijas"
-              subtitle="Tavu izveidoto konsultāciju saraksts."
-            />
-          }
-        />
+        <Route path="/my-consultations" element={<MyConsultationsPage />} />
       </Route>
 
       <Route element={<ProtectedRoute role="admin" />}>
