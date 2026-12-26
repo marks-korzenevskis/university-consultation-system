@@ -1,14 +1,26 @@
 .student-consultation {
   display: grid;
   grid-template-columns: 1fr auto; /* title takes the rest, badge its own width */
-  gap: var(--space-sm);
-  align-content: start;
+  grid-template-rows: auto 1fr auto; /* the details row takes the spare height */
+  gap: 12px;
   align-items: start;
-  padding: var(--space-md);
+  padding: var(--space-lg);
   background: var(--color-surface);
   border: 1px solid var(--color-divider);
-  border-radius: var(--radius-sm);
+  border-top: 4px solid var(--color-accent);
+  border-radius: var(--radius-lg);
   box-shadow: 0 1px 6px rgb(0 0 0 / 0.1);
+  transition:
+    transform var(--transition),
+    box-shadow var(--transition);
+}
+
+/* the card lifts a little, only where there is a mouse */
+@media (hover: hover) {
+  .student-consultation:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.12);
+  }
 }
 
 .student-consultation__course {
@@ -20,11 +32,14 @@
 
 .student-consultation__details {
   grid-column: 1 / -1; /* the whole width, under the title and the badge */
+  align-self: stretch;
   display: grid;
-  gap: 6px;
+  gap: 10px;
+  align-content: start; /* rows stay together at the top */
   margin: 0;
-  padding: 0;
+  padding: 12px 0 0;
   list-style: none;
+  border-top: 1px solid var(--color-divider);
 }
 
 .student-consultation__details li {
@@ -38,12 +53,11 @@
   flex-shrink: 0;
   width: 18px;
   height: 18px;
+  /* color: var(--color-primary); */
 }
 
 .student-consultation .button {
-  grid-column: 1 / -1;
-  justify-self: end; /* bottom right corner (PPA Fig. 6) */
-  min-width: 160px;
+  grid-column: 1 / -1; /* full width, always at the bottom */
 }
 
 /* "Pieteikts" is a state, not an action (PPA Fig. 11) */
@@ -57,11 +71,4 @@
 
 .student-consultation .button--primary:disabled {
   cursor: not-allowed;
-}
-
-/* Phones: a full width button is easier to press */
-@media (max-width: 600px) {
-  .student-consultation .button {
-    justify-self: stretch;
-  }
 }
