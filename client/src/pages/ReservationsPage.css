@@ -1,0 +1,5 @@
+/* outline button in the danger color; two classes win over .button--outline */
+.button.button--cancel {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
