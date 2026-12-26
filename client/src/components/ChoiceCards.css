@@ -1,0 +1,71 @@
+/* two classes, so this wins over the fieldset rules of a form */
+fieldset.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-sm);
+  min-width: 0;
+  margin: 0 0 var(--space-md);
+  padding: 0;
+  border: 0;
+}
+
+.choices legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-weight: 700;
+}
+
+.choice-card {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    border-color var(--transition),
+    background-color var(--transition);
+}
+
+.choice-card svg {
+  flex-shrink: 0;
+}
+
+.choice-card:has(input:checked) {
+  color: var(--color-primary-dark);
+  background: var(--color-hover-bg);
+  border-color: var(--color-primary);
+}
+
+.choice-card input {
+  accent-color: var(--color-primary);
+}
+
+.choice-card small {
+  display: block;
+  color: var(--color-muted);
+}
+
+/* disabled (editing): only the saved choice stays bright */
+.choices:disabled .choice-card {
+  cursor: default;
+}
+
+.choices:disabled .choice-card:not(:has(input:checked)) {
+  opacity: 0.5;
+  border-color: var(--color-divider);
+}
+
+@media (hover: hover) {
+  .choices:not(:disabled) .choice-card:hover {
+    border-color: var(--color-primary);
+  }
+}
+
+/* Phones: one column */
+@media (max-width: 480px) {
+  fieldset.choices {
+    grid-template-columns: 1fr;
+  }
+}

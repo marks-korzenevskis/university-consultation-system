@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { useToast } from "../context/ToastContext.jsx";
+import ChoiceCards from "./ChoiceCards.jsx";
 import ErrorMessage from "./ErrorMessage.jsx";
 import FormField from "./FormField.jsx";
 import { CapIcon, EyeIcon, EyeOffIcon, UserIcon } from "./icons.jsx";
@@ -117,24 +118,14 @@ export default function UserForm({ userId, onCancel, onSaved }) {
   return (
     <form className="user-form" onSubmit={handleSubmit} noValidate>
       {/* disabled: the role cannot be changed (PPA 5.10) */}
-      <fieldset className="user-form__roles" disabled={isEdit}>
-        <legend>Lietotāja veids</legend>
-        {roleOptions.map((role) => (
-          <label key={role.value} className="role-card">
-            <input
-              type="radio"
-              name="role"
-              checked={values.role === role.value}
-              onChange={() => setValue("role", role.value)}
-            />
-            <role.Icon />
-            <span>
-              <strong>{role.label}</strong>
-              <small>{role.hint}</small>
-            </span>
-          </label>
-        ))}
-      </fieldset>
+      <ChoiceCards
+        legend="Lietotāja veids"
+        name="role"
+        options={roleOptions}
+        value={values.role}
+        disabled={isEdit}
+        onChange={(role) => setValue("role", role)}
+      />
 
       <h3 className="user-form__heading">Kopīgā informācija</h3>
       <div className="user-form__grid">
