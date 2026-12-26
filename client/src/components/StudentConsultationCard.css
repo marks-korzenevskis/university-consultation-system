@@ -39,3 +39,29 @@
   width: 18px;
   height: 18px;
 }
+
+.student-consultation .button {
+  grid-column: 1 / -1;
+  justify-self: end; /* bottom right corner (PPA Fig. 6) */
+  min-width: 160px;
+}
+
+/* "Pieteikts" is a state, not an action (PPA Fig. 11) */
+.student-consultation .button--reserved {
+  color: var(--color-primary-dark);
+  background: var(--color-surface);
+  border-color: var(--color-primary);
+  opacity: 1;
+  cursor: default;
+}
+
+.student-consultation .button--primary:disabled {
+  cursor: not-allowed;
+}
+
+/* Phones: a full width button is easier to press */
+@media (max-width: 600px) {
+  .student-consultation .button {
+    justify-self: stretch;
+  }
+}

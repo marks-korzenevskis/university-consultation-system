@@ -5,11 +5,13 @@ import ErrorMessage from "../components/ErrorMessage.jsx";
 import { SearchIcon } from "../components/icons.jsx";
 import Loader from "../components/Loader.jsx";
 import StudentConsultationCard from "../components/StudentConsultationCard.jsx";
+import { useToast } from "../context/ToastContext.jsx";
 import { pluralize } from "../pluralize.js";
 import "./ConsultationsPage.css";
 
 // Available consultations (PPS 3.1.2, PPA 5.2)
 export default function ConsultationsPage() {
+  const showToast = useToast();
   const [data, setData] = useState(null); // { courses, consultations }
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0); // changes when we retry
@@ -26,6 +28,22 @@ export default function ConsultationsPage() {
   function retry() {
     setError("");
     setAttempt(attempt + 1);
+  }
+
+  // PPS 3.1.3, messages as in PPA Fig. 9 and 10
+  async function handleRegister(consultation) {
+    try {
+      await api.post(`/consultations/${consultation.id}/reservation`);
+      showToast(
+        "success",
+        "Veiksmīgi pieteicies!",
+        `Tu esi veiksmīgi pieteicies konsultācijai “${consultation.courseName}”`,
+      );
+    } catch (err) {
+      showToast("error", "Neveiksmīga pieteikšanās", err.message);
+    }
+    // load again: the places changed, also after an error
+    setAttempt((current) => current + 1);
   }
 
   // filtered in the browser (as D-004), calculated on every render
@@ -83,6 +101,7 @@ export default function ConsultationsPage() {
                   <StudentConsultationCard
                     key={consultation.id}
                     consultation={consultation}
+                    onRegister={handleRegister}
                   />
                 ))}
               </div>
