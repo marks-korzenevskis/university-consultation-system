@@ -1,13 +1,43 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { useToast } from "../context/ToastContext.jsx";
+import { pluralize } from "../pluralize.js";
+import ChoiceCards from "./ChoiceCards.jsx";
 import ErrorMessage from "./ErrorMessage.jsx";
 import FormField from "./FormField.jsx";
-import { PinIcon, UsersIcon } from "./icons.jsx";
+import { CalendarIcon, PinIcon, RepeatIcon, UsersIcon } from "./icons.jsx";
 import Loader from "./Loader.jsx";
 import "./ConsultationForm.css";
 
+const kindOptions = [
+  {
+    value: "single",
+    label: "Vienreizēja konsultācija",
+    hint: "Konkrēts datums un laiks",
+    Icon: CalendarIcon,
+  },
+  {
+    value: "regular",
+    label: "Regulāra konsultācija",
+    hint: "Atkārtojas noteiktā dienā",
+    Icon: RepeatIcon,
+  },
+];
+// the position in the list + 1 is the weekday number (1 = Monday)
+const weekdays = [
+  "Pirmdiena",
+  "Otrdiena",
+  "Trešdiena",
+  "Ceturtdiena",
+  "Piektdiena",
+  "Sestdiena",
+  "Svētdiena",
+];
+
 const emptyConsultation = {
+  weekday: "", // these three are used only by a schedule
+  startDate: "",
+  endDate: "",
   courseId: "",
   date: "",
   startTime: "",
@@ -38,6 +68,12 @@ export default function ConsultationForm({ consultation, onCancel, onSaved }) {
   const [errors, setErrors] = useState({}); // field name -> message from server
   const [formError, setFormError] = useState(""); // why the whole form failed
   const [sending, setSending] = useState(false);
+  // "single" or "regular"; when editing it comes from the saved consultation
+  const [kind, setKind] = useState(
+    consultation?.scheduleId ? "regular" : "single",
+  );
+  // schedule fields are only for creating: editing changes one date (PUT)
+  const newSchedule = !isEdit && kind === "regular";
   // only this teacher's courses; when editing, just the current one (D-009)
   const [courses, setCourses] = useState(
     isEdit
@@ -76,17 +112,38 @@ export default function ConsultationForm({ consultation, onCancel, onSaved }) {
         courseId: Number(values.courseId),
         maxParticipants: Number(values.maxParticipants),
       };
-      const saved = isEdit
-        ? await api.put(`/my-consultations/${consultation.id}`, body)
-        : await api.post("/my-consultations", body);
-      const title = isEdit ? "Izmaiņas saglabātas" : "Konsultācija izveidota";
-      showToast("success", title, saved.courseName); // PPA 5.6.1, 5.7.1
+      if (newSchedule) {
+        const schedule = await api.post("/my-consultations/schedules", {
+          ...body,
+          weekday: Number(values.weekday),
+        });
+        const { courseName, count } = schedule;
+        const word = pluralize(count, "konsultācija", "konsultācijas");
+        showToast(
+          "success",
+          "Grafiks izveidots",
+          `${courseName}: ${count} ${word}`,
+        );
+      } else {
+        const saved = isEdit
+          ? await api.put(`/my-consultations/${consultation.id}`, body)
+          : await api.post("/my-consultations", body);
+        const title = isEdit ? "Izmaiņas saglabātas" : "Konsultācija izveidota";
+        showToast("success", title, saved.courseName); // PPA 5.6.1, 5.7.1
+      }
       onSaved();
     } catch (err) {
       setErrors(err.errors ?? {});
       setFormError(err.message);
       setSending(false);
     }
+  }
+
+  // the two forms have different fields, so old errors are removed
+  function changeKind(next) {
+    setKind(next);
+    setErrors({});
+    setFormError("");
   }
 
   if (loadError) {
@@ -100,6 +157,16 @@ export default function ConsultationForm({ consultation, onCancel, onSaved }) {
 
   return (
     <form className="consultation-form" onSubmit={handleSubmit} noValidate>
+      {/* disabled when editing: the kind cannot be changed (PPA 5.7) */}
+      <ChoiceCards
+        legend="Konsultācijas veids"
+        name="kind"
+        options={kindOptions}
+        value={kind}
+        disabled={isEdit}
+        onChange={changeKind}
+      />
+
       <FormField label="Kurss" name="courseId" error={errors.courseId}>
         <select className="select" {...bind("courseId")} disabled={isEdit}>
           <option value="">Izvēlieties kursu</option>
@@ -112,11 +179,28 @@ export default function ConsultationForm({ consultation, onCancel, onSaved }) {
       </FormField>
 
       <div className="consultation-form__row">
-        <FormField label="Datums" name="date" error={errors.date}>
-          <div className="field">
-            <input type="date" {...bind("date")} />
-          </div>
-        </FormField>
+        {newSchedule ? (
+          <FormField
+            label="Atkārtošanās diena"
+            name="weekday"
+            error={errors.weekday}
+          >
+            <select className="select" {...bind("weekday")}>
+              <option value="">Izvēlieties</option>
+              {weekdays.map((day, index) => (
+                <option key={day} value={index + 1}>
+                  {day}
+                </option>
+              ))}
+            </select>
+          </FormField>
+        ) : (
+          <FormField label="Datums" name="date" error={errors.date}>
+            <div className="field">
+              <input type="date" {...bind("date")} />
+            </div>
+          </FormField>
+        )}
         <FormField
           label="Sākuma laiks"
           name="startTime"
@@ -132,6 +216,29 @@ export default function ConsultationForm({ consultation, onCancel, onSaved }) {
           </div>
         </FormField>
       </div>
+
+      {newSchedule && (
+        <div className="consultation-form__period">
+          <FormField
+            label="Grafika sākuma datums"
+            name="startDate"
+            error={errors.startDate}
+          >
+            <div className="field">
+              <input type="date" {...bind("startDate")} />
+            </div>
+          </FormField>
+          <FormField
+            label="Grafika beigu datums"
+            name="endDate"
+            error={errors.endDate}
+          >
+            <div className="field">
+              <input type="date" {...bind("endDate")} />
+            </div>
+          </FormField>
+        </div>
+      )}
 
       <FormField label="Norises vieta" name="location" error={errors.location}>
         <div className="field">
