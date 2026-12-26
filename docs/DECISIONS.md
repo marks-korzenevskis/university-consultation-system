@@ -44,3 +44,9 @@ Decisions that clarify or differ from them are recorded here.
 - **Date:** 2026-12-26
 - **Context:** PPA 5.11 anonymizes the account but says nothing about its upcoming consultations and reservations.
 - **Decision:** Not yet started consultations, their reservations and the schedules of a deleted teacher are cancelled. Not yet started reservations of a deleted student are cancelled. Past records stay unchanged.
+
+## D-008: One-time consultation rules and teacher list
+
+- **Date:** 2026-12-26
+- **Context:** PPA 5.6 allows today's date even if the time has passed, sets no upper limit for participants and does not say which consultations the teacher's list shows.
+- **Decision:** A consultation must start in the future. The participant limit is 1–1000. The teacher's list shows active consultations that have not started yet, nearest first.
