@@ -144,3 +144,28 @@ consultationsRouter.post("/:id/reservation", async (req, res) => {
   }
   res.status(201).end();
 });
+
+// Cancel own reservation (PPS 3.1.5, PPA 5.5)
+consultationsRouter.delete("/:id/reservation", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id < 1 || id > 2147483647) {
+    return res.status(404).json({ message: "Pieteikums nav atrasts" });
+  }
+
+  // one query: it must be mine, active, and the consultation not yet started.
+  // The row is not deleted, so the student can register again (PPA 5.3).
+  const { count } = await prisma.reservation.updateMany({
+    where: {
+      consultationId: id,
+      status: "active",
+      student: { userId: req.user.id },
+      consultation: { status: "active", ...notStartedYet() },
+    },
+    data: { status: "cancelled" },
+  });
+
+  if (count === 0) {
+    return res.status(404).json({ message: "Pieteikums nav atrasts" });
+  }
+  res.status(204).end();
+});
