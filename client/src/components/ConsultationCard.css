@@ -1,0 +1,70 @@
+.consultation {
+  display: flex;
+  gap: var(--space-md);
+  align-items: center;
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider);
+  border-left: 4px solid var(--color-accent); /* colored edge of the type */
+  border-radius: var(--radius-sm);
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.1);
+}
+
+/* takes the free space; min-width: 0 lets long text wrap */
+.consultation__main {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.consultation__course {
+  margin: 0 0 var(--space-sm);
+  font-size: 1.125rem;
+}
+
+.consultation__details {
+  display: flex;
+  flex-wrap: wrap; /* items move to the next line when there is no room */
+  gap: var(--space-sm) var(--space-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.consultation__details li {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.consultation__details svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.consultation__comment {
+  margin: var(--space-sm) 0 0;
+  color: var(--color-muted);
+}
+
+/* Phones: details one under another, the badge in the top right corner */
+@media (max-width: 600px) {
+  .consultation {
+    position: relative; /* the badge is placed inside the card */
+  }
+
+  .consultation .badge {
+    position: absolute;
+    top: var(--space-md);
+    right: var(--space-md);
+  }
+
+  .consultation__course {
+    padding-right: 120px; /* room for the badge */
+  }
+
+  .consultation__details {
+    flex-direction: column;
+  }
+}
