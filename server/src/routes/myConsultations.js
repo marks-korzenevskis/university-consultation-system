@@ -1,7 +1,10 @@
 import { Router } from "express";
 import { notStartedYet } from "../dates.js";
 import { prisma } from "../db.js";
-import { validateConsultation } from "../validateConsultation.js";
+import {
+  validateConsultation,
+  validateSchedule,
+} from "../validateConsultation.js";
 
 // The logged in teacher's own consultations. The teacher id always comes
 // from req.user (the session), never from the client.
@@ -54,6 +57,16 @@ function findOwnUpcoming(idText, teacherId) {
   });
 }
 
+// the teacher may use only their own courses
+async function checkCourse(data, errors, teacherId) {
+  if (errors.courseId) return;
+
+  const own = await prisma.teacherCourse.findFirst({
+    where: { userId: teacherId, courseId: data.courseId },
+  });
+  if (!own) errors.courseId = "Šis kurss jums nav piešķirts";
+}
+
 // The courses of this teacher, for the form (PPA 5.6.1)
 myConsultationsRouter.get("/courses", async (req, res) => {
   const courses = await prisma.course.findMany({
@@ -77,13 +90,7 @@ myConsultationsRouter.get("/", async (req, res) => {
 myConsultationsRouter.post("/", async (req, res) => {
   const { data, errors } = validateConsultation(req.body ?? {});
 
-  // the teacher may use only their own courses
-  if (!errors.courseId) {
-    const own = await prisma.teacherCourse.findFirst({
-      where: { userId: req.user.id, courseId: data.courseId },
-    });
-    if (!own) errors.courseId = "Šis kurss jums nav piešķirts";
-  }
+  await checkCourse(data, errors, req.user.id);
   if (Object.keys(errors).length > 0) {
     return res
       .status(400)
@@ -100,6 +107,45 @@ myConsultationsRouter.post("/", async (req, res) => {
   });
 
   res.status(201).json(toClient(consultation));
+});
+
+// Create a recurring schedule and all its consultations (PPA 5.6.2)
+myConsultationsRouter.post("/schedules", async (req, res) => {
+  const { data, errors, dates } = validateSchedule(req.body ?? {});
+  await checkCourse(data, errors, req.user.id);
+  if (Object.keys(errors).length > 0) {
+    return res
+      .status(400)
+      .json({ message: "Pārbaudiet ievadītos datus", errors });
+  }
+
+  const owner = { teacherId: req.user.id, courseId: data.courseId };
+  // one row per date, the same values as a one-time consultation
+  const rows = dates.map((date) => ({
+    ...owner,
+    ...toDatabase({ ...data, date }),
+  }));
+  // the schedule has the same columns, only without a single date
+  const common = { ...rows[0] };
+  delete common.consultationDate;
+
+  // a nested create is one transaction: everything is saved or nothing
+  const schedule = await prisma.consultationSchedule.create({
+    data: {
+      ...common,
+      weekday: data.weekday,
+      startDate: new Date(`${data.startDate}T00:00:00Z`),
+      endDate: new Date(`${data.endDate}T00:00:00Z`),
+      consultations: { create: rows }, // schedule_id is filled in by Prisma
+    },
+    include: { course: true },
+  });
+
+  res.status(201).json({
+    id: schedule.id,
+    courseName: schedule.course.name,
+    count: dates.length,
+  });
 });
 
 // Edit an own upcoming consultation (PPS 3.1.7, PPA 5.7)
