@@ -130,3 +130,26 @@ myConsultationsRouter.put("/:id", async (req, res) => {
   });
   res.json(toClient(updated));
 });
+
+// Cancel an own upcoming consultation (PPS 3.1.8, PPA 5.8).
+// The rows stay in the database, only the status changes.
+myConsultationsRouter.delete("/:id", async (req, res) => {
+  const consultation = await findOwnUpcoming(req.params.id, req.user.id);
+  if (!consultation) {
+    return res.status(404).json({ message: "Konsultācija nav atrasta" });
+  }
+
+  // both or neither: a cancelled consultation has no active reservations
+  await prisma.$transaction([
+    prisma.reservation.updateMany({
+      where: { consultationId: consultation.id, status: "active" },
+      data: { status: "cancelled" },
+    }),
+    prisma.consultation.update({
+      where: { id: consultation.id },
+      data: { status: "cancelled" },
+    }),
+  ]);
+
+  res.status(204).end();
+});

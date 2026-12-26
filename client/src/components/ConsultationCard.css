@@ -53,6 +53,11 @@
   gap: var(--space-sm);
 }
 
+.consultation__cancel {
+  color: var(--color-primary-dark);
+  border-color: var(--color-primary);
+}
+
 /* Phones: details one under another, the badge in the top right corner */
 @media (max-width: 600px) {
   .consultation {

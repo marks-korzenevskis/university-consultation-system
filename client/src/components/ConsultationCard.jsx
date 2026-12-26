@@ -4,12 +4,13 @@ import {
   ClockIcon,
   PencilIcon,
   PinIcon,
+  TrashIcon,
   UsersIcon,
 } from "./icons.jsx";
 import "./ConsultationCard.css";
 
 // One consultation in a list (PPA Fig. 17)
-export default function ConsultationCard({ consultation, onEdit }) {
+export default function ConsultationCard({ consultation, onEdit, onCancel }) {
   const { courseName, date, startTime, endTime, location, comment } =
     consultation;
 
@@ -46,6 +47,14 @@ export default function ConsultationCard({ consultation, onEdit }) {
         >
           <PencilIcon />
           Rediģēt
+        </button>
+        <button
+          type="button"
+          className="button button--outline button--icon consultation__cancel"
+          onClick={() => onCancel(consultation)}
+        >
+          <TrashIcon />
+          Atcelt
         </button>
       </div>
     </article>
