@@ -101,6 +101,12 @@ export const RepeatIcon = () => (
   </Icon>
 );
 
+export const ChevronIcon = () => (
+  <Icon>
+    <path d="M6 9l6 6 6-6" />
+  </Icon>
+);
+
 export const CalendarIcon = () => (
   <Icon>
     <rect x="3" y="5" width="18" height="16" rx="2" />

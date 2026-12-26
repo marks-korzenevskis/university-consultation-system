@@ -13,11 +13,25 @@ import {
 } from "../components/icons.jsx";
 import Loader from "../components/Loader.jsx";
 import Modal from "../components/Modal.jsx";
+import ScheduleCard from "../components/ScheduleCard.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { formatDate } from "../formatDate.js";
 import "./MyConsultationsPage.css";
 
 const noFilters = { courseId: "", type: "" }; // "" = all
+
+// One card = a one-time consultation, or a schedule with all its dates.
+// The list is sorted by date and a Map keeps the order of insertion,
+// so a schedule stands where its nearest date is.
+function groupIntoCards(consultations) {
+  const cards = new Map();
+  for (const item of consultations) {
+    const key = item.scheduleId ? `schedule-${item.scheduleId}` : item.id;
+    if (!cards.has(key)) cards.set(key, []);
+    cards.get(key).push(item);
+  }
+  return [...cards]; // [[key, [consultation, ...]], ...]
+}
 
 // The teacher's own upcoming consultations (PPA 5.6.1)
 export default function MyConsultationsPage() {
@@ -145,14 +159,23 @@ export default function MyConsultationsPage() {
       )}
       {visible?.length > 0 && (
         <div className="consultation-list">
-          {visible.map((consultation) => (
-            <ConsultationCard
-              key={consultation.id}
-              consultation={consultation}
-              onEdit={setEditing}
-              onCancel={setCancelling}
-            />
-          ))}
+          {groupIntoCards(visible).map(([key, items]) =>
+            items[0].scheduleId ? (
+              <ScheduleCard
+                key={key}
+                consultations={items}
+                onEdit={setEditing}
+                onCancel={setCancelling}
+              />
+            ) : (
+              <ConsultationCard
+                key={key}
+                consultation={items[0]}
+                onEdit={setEditing}
+                onCancel={setCancelling}
+              />
+            ),
+          )}
         </div>
       )}
 

@@ -1,0 +1,138 @@
+/* the header reuses the consultation__* classes of ConsultationCard */
+.schedule {
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider);
+  border-left: 4px solid var(--color-teacher); /* colored edge of the type */
+  border-radius: var(--radius-sm);
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.1);
+}
+
+.schedule__header {
+  display: flex;
+  gap: var(--space-md);
+  align-items: center;
+}
+
+.schedule__corner {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.badge--regular {
+  color: var(--color-teacher);
+  background: var(--color-teacher-bg);
+}
+
+.schedule__toggle {
+  display: flex;
+  flex-shrink: 0;
+  margin: calc(-1 * var(--space-sm)) 0;
+  padding: var(--space-sm);
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.schedule__toggle svg {
+  transition: transform 200ms cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+/* the arrow points up while the list is open */
+.schedule__toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.schedule__dates {
+  margin-top: var(--space-md);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-sm);
+}
+
+.schedule__dates h3 {
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  font-size: 1rem;
+  background: var(--color-teacher-bg);
+}
+
+.schedule__dates ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* the same column widths in every row, so they line up like a table */
+.schedule__date {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 0.6fr auto;
+  gap: var(--space-sm);
+  align-items: center;
+  padding: var(--space-sm) var(--space-md);
+  border-top: 1px solid var(--color-divider);
+}
+
+.schedule__date span {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.schedule__date svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.schedule__more {
+  width: 100%;
+  padding: 12px;
+  color: var(--color-primary-dark);
+  font-weight: 700;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--color-divider);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .schedule__toggle svg {
+    transition: none;
+  }
+}
+
+/* Narrow screens: the values of one date go one under another */
+@media (max-width: 900px) {
+  .schedule__date {
+    grid-template-columns: 1fr;
+  }
+
+  .schedule__date .button {
+    flex: 1;
+  }
+}
+
+/* Phones: the badge and the arrow in the top right corner, as on the other cards */
+@media (max-width: 600px) {
+  .schedule {
+    position: relative;
+  }
+
+  .schedule__corner {
+    position: absolute;
+    top: var(--space-md);
+    right: var(--space-sm);
+  }
+
+  .schedule__header .consultation__course {
+    padding-right: 140px; /* room for the badge and the arrow */
+  }
+
+  .schedule__header .consultation__details {
+    flex-direction: column;
+  }
+}
