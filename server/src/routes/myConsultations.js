@@ -208,12 +208,12 @@ myConsultationsRouter.delete("/:id", async (req, res) => {
 
   // both or neither: a cancelled consultation has no active reservations
   await prisma.$transaction([
-    prisma.reservation.updateMany({
-      where: { consultationId: consultation.id, status: "active" },
-      data: { status: "cancelled" },
-    }),
     prisma.consultation.update({
       where: { id: consultation.id },
+      data: { status: "cancelled" },
+    }),
+    prisma.reservation.updateMany({
+      where: { consultationId: consultation.id, status: "active" },
       data: { status: "cancelled" },
     }),
   ]);
