@@ -1,0 +1,41 @@
+.student-consultation {
+  display: grid;
+  grid-template-columns: 1fr auto; /* title takes the rest, badge its own width */
+  gap: var(--space-sm);
+  align-content: start;
+  align-items: start;
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.1);
+}
+
+.student-consultation__course {
+  min-width: 0;
+  margin: 0;
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+.student-consultation__details {
+  grid-column: 1 / -1; /* the whole width, under the title and the badge */
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.student-consultation__details li {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.student-consultation__details svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}

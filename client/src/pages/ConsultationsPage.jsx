@@ -1,0 +1,101 @@
+import { useEffect, useState } from "react";
+import { api } from "../api.js";
+import EmptyState from "../components/EmptyState.jsx";
+import ErrorMessage from "../components/ErrorMessage.jsx";
+import { SearchIcon } from "../components/icons.jsx";
+import Loader from "../components/Loader.jsx";
+import StudentConsultationCard from "../components/StudentConsultationCard.jsx";
+import { pluralize } from "../pluralize.js";
+import "./ConsultationsPage.css";
+
+// Available consultations (PPS 3.1.2, PPA 5.2)
+export default function ConsultationsPage() {
+  const [data, setData] = useState(null); // { courses, consultations }
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0); // changes when we retry
+  const [courseId, setCourseId] = useState(""); // "" = all courses
+  const [onlyFree, setOnlyFree] = useState(true); // on by default (PPA Fig. 6)
+
+  useEffect(() => {
+    api
+      .get("/consultations")
+      .then(setData)
+      .catch((err) => setError(err.message));
+  }, [attempt]);
+
+  function retry() {
+    setError("");
+    setAttempt(attempt + 1);
+  }
+
+  // filtered in the browser (as D-004), calculated on every render
+  const visible = data?.consultations.filter(
+    (item) =>
+      (!courseId || item.courseId === Number(courseId)) &&
+      (!onlyFree || item.participants < item.maxParticipants),
+  );
+
+  return (
+    <>
+      <h1>Pieejamās konsultācijas</h1>
+      <p className="page__subtitle">
+        Apskati savām studijām pieejamās konsultācijas un piesakies uz tām.
+      </p>
+
+      {error && <ErrorMessage text={error} onRetry={retry} />}
+      {!data && !error && <Loader />}
+      {data && (
+        <>
+          <div className="consultation-filters">
+            <select
+              className="select"
+              aria-label="Kurss"
+              value={courseId}
+              onChange={(event) => setCourseId(event.target.value)}
+            >
+              <option value="">Visi kursi</option>
+              {data.courses.map((course) => (
+                <option key={course.id} value={course.id}>
+                  {course.name}
+                </option>
+              ))}
+            </select>
+            <label className="switch">
+              <input
+                type="checkbox"
+                role="switch"
+                checked={onlyFree}
+                onChange={(event) => setOnlyFree(event.target.checked)}
+              />
+              Rādīt tikai pieejamas
+            </label>
+          </div>
+
+          {visible.length > 0 ? (
+            <>
+              <p className="page__subtitle">
+                {pluralize(visible.length, "Atrasta", "Atrastas")}{" "}
+                {visible.length}{" "}
+                {pluralize(visible.length, "konsultācija", "konsultācijas")}
+              </p>
+              <div className="consultation-grid">
+                {visible.map((consultation) => (
+                  <StudentConsultationCard
+                    key={consultation.id}
+                    consultation={consultation}
+                  />
+                ))}
+              </div>
+            </>
+          ) : (
+            <EmptyState
+              icon={<SearchIcon />}
+              title="Netika atrasta neviena konsultācija"
+              text="Mēģiniet mainīt kursu vai filtru."
+            />
+          )}
+        </>
+      )}
+    </>
+  );
+}

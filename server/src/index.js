@@ -6,6 +6,7 @@ import { usersRouter } from "./routes/users.js";
 import { studyProgramsRouter } from "./routes/studyPrograms.js";
 import { coursesRouter } from "./routes/courses.js";
 import { myConsultationsRouter } from "./routes/myConsultations.js";
+import { consultationsRouter } from "./routes/consultations.js";
 
 const app = express();
 const PORT = 3000;
@@ -33,6 +34,13 @@ app.use(
   requireAuth,
   requireRole("teacher"),
   myConsultationsRouter,
+);
+
+app.use(
+  "/api/consultations",
+  requireAuth,
+  requireRole("student"),
+  consultationsRouter,
 );
 
 // Health check: confirms the server is running
