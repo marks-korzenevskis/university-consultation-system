@@ -17,6 +17,7 @@ const include = {
 function toClient(item) {
   return {
     id: item.id,
+    scheduleId: item.scheduleId, // null = one-time consultation
     courseId: item.courseId,
     courseName: item.course.name,
     date: item.consultationDate.toISOString().slice(0, 10), // "2027-01-15"

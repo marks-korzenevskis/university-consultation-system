@@ -5,12 +5,19 @@ import ConsultationCard from "../components/ConsultationCard.jsx";
 import ConsultationForm from "../components/ConsultationForm.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import ErrorMessage from "../components/ErrorMessage.jsx";
-import { CalendarIcon, PlusIcon, TrashIcon } from "../components/icons.jsx";
+import {
+  CalendarIcon,
+  PlusIcon,
+  SearchIcon,
+  TrashIcon,
+} from "../components/icons.jsx";
 import Loader from "../components/Loader.jsx";
 import Modal from "../components/Modal.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { formatDate } from "../formatDate.js";
 import "./MyConsultationsPage.css";
+
+const noFilters = { courseId: "", type: "" }; // "" = all
 
 // The teacher's own upcoming consultations (PPA 5.6.1)
 export default function MyConsultationsPage() {
@@ -21,6 +28,7 @@ export default function MyConsultationsPage() {
   const [creating, setCreating] = useState(false); // is the modal open?
   const [editing, setEditing] = useState(null); // consultation being edited
   const [cancelling, setCancelling] = useState(null); // to be cancelled
+  const [filters, setFilters] = useState(noFilters);
 
   useEffect(() => {
     api
@@ -37,6 +45,7 @@ export default function MyConsultationsPage() {
   function handleSaved() {
     setCreating(false);
     setEditing(null);
+    if (creating) setFilters(noFilters); // so the new one is not hidden
     setAttempt(attempt + 1); // load the list again
   }
 
@@ -51,6 +60,24 @@ export default function MyConsultationsPage() {
     setCancelling(null);
     setAttempt(attempt + 1); // load the list again
   }
+
+  // each course once, taken from the loaded consultations
+  const courses = new Map(
+    consultations?.map((item) => [item.courseId, item.courseName]),
+  );
+  // filtered in the browser (as D-004), calculated on every render
+  const visible = consultations?.filter(
+    (item) =>
+      (!filters.courseId || item.courseId === Number(filters.courseId)) &&
+      (!filters.type ||
+        (item.scheduleId ? "regular" : "single") === filters.type),
+  );
+
+  // value and onChange of one filter select
+  const bindFilter = (name) => ({
+    value: filters[name],
+    onChange: (event) => setFilters({ ...filters, [name]: event.target.value }),
+  });
 
   return (
     <>
@@ -81,8 +108,44 @@ export default function MyConsultationsPage() {
         />
       )}
       {consultations?.length > 0 && (
+        <div className="my-filters">
+          <select
+            className="select"
+            aria-label="Kurss"
+            {...bindFilter("courseId")}
+          >
+            <option value="">Visi kursi</option>
+            {[...courses].map(([id, name]) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+          <select className="select" aria-label="Veids" {...bindFilter("type")}>
+            <option value="">Visi veidi</option>
+            <option value="single">Vienreizēja</option>
+            <option value="regular">Regulāra</option>
+          </select>
+        </div>
+      )}
+      {consultations?.length > 0 && visible.length === 0 && (
+        <EmptyState
+          icon={<SearchIcon />}
+          title="Netika atrasta neviena konsultācija"
+          text="Mēģiniet mainīt filtrus."
+        >
+          <button
+            type="button"
+            className="button button--outline"
+            onClick={() => setFilters(noFilters)}
+          >
+            Notīrīt filtrus
+          </button>
+        </EmptyState>
+      )}
+      {visible?.length > 0 && (
         <div className="consultation-list">
-          {consultations.map((consultation) => (
+          {visible.map((consultation) => (
             <ConsultationCard
               key={consultation.id}
               consultation={consultation}
