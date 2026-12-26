@@ -13,19 +13,39 @@ export const myConsultationsRouter = Router();
 // What we read from the database for one consultation
 const include = {
   course: true,
+  schedule: true, // null for a one-time consultation
   _count: { select: { reservations: { where: { status: "active" } } } },
 };
 
 // The database stores date and time as Date objects, the client wants text
+const toDate = (value) => value.toISOString().slice(0, 10); // "2027-01-15"
+const toTime = (value) => value.toISOString().slice(11, 16); // "14:00"
+
+// what the schedule card shows; the dates may differ after editing one of them
+function toSchedule(schedule) {
+  if (!schedule) return null;
+  return {
+    weekday: schedule.weekday, // 1 = Monday
+    startDate: toDate(schedule.startDate),
+    endDate: toDate(schedule.endDate),
+    startTime: toTime(schedule.startTime),
+    endTime: toTime(schedule.endTime),
+    location: schedule.location,
+    maxParticipants: schedule.maxParticipants,
+    comment: schedule.comment,
+  };
+}
+
 function toClient(item) {
   return {
     id: item.id,
     scheduleId: item.scheduleId, // null = one-time consultation
     courseId: item.courseId,
     courseName: item.course.name,
-    date: item.consultationDate.toISOString().slice(0, 10), // "2027-01-15"
-    startTime: item.startTime.toISOString().slice(11, 16), // "14:00"
-    endTime: item.endTime.toISOString().slice(11, 16),
+    schedule: toSchedule(item.schedule),
+    date: toDate(item.consultationDate),
+    startTime: toTime(item.startTime),
+    endTime: toTime(item.endTime),
     location: item.location,
     maxParticipants: item.maxParticipants,
     participants: item._count.reservations,
