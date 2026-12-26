@@ -17,23 +17,43 @@ const emptyConsultation = {
   comment: "",
 };
 
-// Create a one-time consultation (PPS 3.1.6, PPA 5.6)
-export default function ConsultationForm({ onCancel, onSaved }) {
+// The saved consultation as the text values the inputs need
+function toValues(consultation) {
+  return {
+    ...consultation,
+    courseId: String(consultation.courseId),
+    maxParticipants: String(consultation.maxParticipants),
+    comment: consultation.comment ?? "",
+  };
+}
+
+// Create (PPS 3.1.6, PPA 5.6) or edit (PPS 3.1.7, PPA 5.7) a consultation.
+// With the consultation prop it edits, without it creates a new one.
+export default function ConsultationForm({ consultation, onCancel, onSaved }) {
+  const isEdit = consultation !== undefined;
   const showToast = useToast();
-  const [values, setValues] = useState(emptyConsultation);
+  const [values, setValues] = useState(
+    isEdit ? toValues(consultation) : emptyConsultation,
+  );
   const [errors, setErrors] = useState({}); // field name -> message from server
   const [formError, setFormError] = useState(""); // why the whole form failed
   const [sending, setSending] = useState(false);
-  const [courses, setCourses] = useState(null); // only this teacher's courses
+  // only this teacher's courses; when editing, just the current one (D-009)
+  const [courses, setCourses] = useState(
+    isEdit
+      ? [{ id: consultation.courseId, name: consultation.courseName }]
+      : null,
+  );
   const [loadError, setLoadError] = useState("");
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    if (isEdit) return; // the course cannot be changed, nothing to load
     api
       .get("/my-consultations/courses")
       .then(setCourses)
       .catch((err) => setLoadError(err.message));
-  }, [attempt]);
+  }, [attempt, isEdit]);
 
   // props shared by all the controls
   const bind = (name) => ({
@@ -50,17 +70,17 @@ export default function ConsultationForm({ onCancel, onSaved }) {
     event.preventDefault(); // do not reload the page
     setSending(true);
     try {
-      const consultation = await api.post("/my-consultations", {
+      const body = {
         ...values,
         // inputs give text, the server expects numbers
         courseId: Number(values.courseId),
         maxParticipants: Number(values.maxParticipants),
-      });
-      showToast(
-        "success",
-        "Konsultācija izveidota",
-        consultation.courseName, // PPA 5.6.1
-      );
+      };
+      const saved = isEdit
+        ? await api.put(`/my-consultations/${consultation.id}`, body)
+        : await api.post("/my-consultations", body);
+      const title = isEdit ? "Izmaiņas saglabātas" : "Konsultācija izveidota";
+      showToast("success", title, saved.courseName); // PPA 5.6.1, 5.7.1
       onSaved();
     } catch (err) {
       setErrors(err.errors ?? {});
@@ -81,7 +101,7 @@ export default function ConsultationForm({ onCancel, onSaved }) {
   return (
     <form className="consultation-form" onSubmit={handleSubmit} noValidate>
       <FormField label="Kurss" name="courseId" error={errors.courseId}>
-        <select className="select" {...bind("courseId")}>
+        <select className="select" {...bind("courseId")} disabled={isEdit}>
           <option value="">Izvēlieties kursu</option>
           {courses.map((course) => (
             <option key={course.id} value={course.id}>
@@ -124,6 +144,11 @@ export default function ConsultationForm({ onCancel, onSaved }) {
         label="Maksimālais dalībnieku skaits"
         name="maxParticipants"
         error={errors.maxParticipants}
+        hint={
+          isEdit
+            ? `Pašlaik pieteikušies: ${consultation.participants}`
+            : undefined
+        }
       >
         <div className="field">
           <UsersIcon />
@@ -146,7 +171,11 @@ export default function ConsultationForm({ onCancel, onSaved }) {
 
       {formError && (
         <div className="alert" role="alert">
-          <strong>Neizdevās izveidot konsultāciju</strong>
+          <strong>
+            {isEdit
+              ? "Neizdevās saglabāt izmaiņas"
+              : "Neizdevās izveidot konsultāciju"}
+          </strong>
           <p>{formError}</p>
         </div>
       )}
@@ -164,7 +193,7 @@ export default function ConsultationForm({ onCancel, onSaved }) {
           className="button button--primary"
           disabled={sending}
         >
-          Izveidot konsultāciju
+          {isEdit ? "Saglabāt izmaiņas" : "Izveidot konsultāciju"}
         </button>
       </div>
     </form>

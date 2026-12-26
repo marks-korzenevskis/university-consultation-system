@@ -13,9 +13,19 @@
   align-items: start;
 }
 
+/* narrow columns: less padding, so that "10:00 AM" is not cut off */
+.consultation-form__row .field {
+  padding: 0 8px;
+}
+
 /* the gap of the form already gives enough space above the buttons */
 .consultation-form .modal__actions {
   margin-top: var(--space-sm);
+}
+
+.consultation-form .select:disabled {
+  cursor: default;
+  opacity: 0.6;
 }
 
 .consultation-form__comment {

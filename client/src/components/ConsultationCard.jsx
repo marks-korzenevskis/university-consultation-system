@@ -1,9 +1,15 @@
 import { formatDate } from "../formatDate.js";
-import { CalendarIcon, ClockIcon, PinIcon, UsersIcon } from "./icons.jsx";
+import {
+  CalendarIcon,
+  ClockIcon,
+  PencilIcon,
+  PinIcon,
+  UsersIcon,
+} from "./icons.jsx";
 import "./ConsultationCard.css";
 
 // One consultation in a list (PPA Fig. 17)
-export default function ConsultationCard({ consultation }) {
+export default function ConsultationCard({ consultation, onEdit }) {
   const { courseName, date, startTime, endTime, location, comment } =
     consultation;
 
@@ -32,6 +38,16 @@ export default function ConsultationCard({ consultation }) {
         {comment && <p className="consultation__comment">{comment}</p>}
       </div>
       <span className="badge badge--single">Vienreizēja</span>
+      <div className="consultation__actions">
+        <button
+          type="button"
+          className="button button--outline button--icon"
+          onClick={() => onEdit(consultation)}
+        >
+          <PencilIcon />
+          Rediģēt
+        </button>
+      </div>
     </article>
   );
 }

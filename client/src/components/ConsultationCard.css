@@ -48,10 +48,25 @@
   color: var(--color-muted);
 }
 
+.consultation__actions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
 /* Phones: details one under another, the badge in the top right corner */
 @media (max-width: 600px) {
   .consultation {
     position: relative; /* the badge is placed inside the card */
+  }
+
+  /* one column: the buttons go under the details */
+  .consultation {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .consultation__actions .button {
+    flex: 1;
   }
 
   .consultation .badge {

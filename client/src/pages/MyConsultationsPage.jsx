@@ -15,6 +15,7 @@ export default function MyConsultationsPage() {
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0); // changes when we retry
   const [creating, setCreating] = useState(false); // is the modal open?
+  const [editing, setEditing] = useState(null); // consultation being edited
 
   useEffect(() => {
     api
@@ -28,8 +29,9 @@ export default function MyConsultationsPage() {
     setAttempt(attempt + 1);
   }
 
-  function handleCreated() {
+  function handleSaved() {
     setCreating(false);
+    setEditing(null);
     setAttempt(attempt + 1); // load the list again
   }
 
@@ -67,6 +69,7 @@ export default function MyConsultationsPage() {
             <ConsultationCard
               key={consultation.id}
               consultation={consultation}
+              onEdit={setEditing}
             />
           ))}
         </div>
@@ -80,7 +83,21 @@ export default function MyConsultationsPage() {
         >
           <ConsultationForm
             onCancel={() => setCreating(false)}
-            onSaved={handleCreated}
+            onSaved={handleSaved}
+          />
+        </Modal>
+      )}
+
+      {editing && (
+        <Modal
+          title="Labot konsultāciju"
+          subtitle="Atjauno konsultācijas informāciju."
+          onClose={() => setEditing(null)}
+        >
+          <ConsultationForm
+            consultation={editing}
+            onCancel={() => setEditing(null)}
+            onSaved={handleSaved}
           />
         </Modal>
       )}
