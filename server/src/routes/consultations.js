@@ -61,3 +61,62 @@ consultationsRouter.get("/", async (req, res) => {
     })),
   });
 });
+
+// Register for a consultation (PPS 3.1.3, PPA 5.3)
+consultationsRouter.post("/:id/reservation", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id < 1 || id > 2147483647) {
+    return res.status(404).json({ message: "Konsultācija nav atrasta" });
+  }
+
+  const student = await prisma.student.findUnique({
+    where: { userId: req.user.id },
+  });
+  const courses = await studentCourses(student);
+
+  // all checks and the insert happen in one transaction
+  const error = await prisma.$transaction(async (tx) => {
+    // lock the row: a second student waits here until we are done,
+    // so two people cannot both take the last place
+    await tx.$queryRaw`
+      SELECT 1 FROM consultations WHERE id_consultations = ${id} FOR UPDATE`;
+
+    const consultation = await tx.consultation.findFirst({
+      where: {
+        id,
+        status: "active",
+        courseId: { in: courses.map((course) => course.id) },
+        ...notStartedYet(),
+      },
+      include: { reservations: { where: { status: "active" } } },
+    });
+
+    if (!consultation) {
+      return { status: 404, message: "Konsultācija nav atrasta" };
+    }
+    if (consultation.reservations.some((r) => r.studentId === student.id)) {
+      return { status: 409, message: "Tu jau esi pieteicies" };
+    }
+    if (consultation.reservations.length >= consultation.maxParticipants) {
+      return { status: 409, message: "Konsultācijai vairs nav brīvu vietu." };
+    }
+
+    // a cancelled reservation is activated again, otherwise a new one is made
+    await tx.reservation.upsert({
+      where: {
+        studentId_consultationId: {
+          studentId: student.id,
+          consultationId: id,
+        },
+      },
+      update: { status: "active" },
+      create: { studentId: student.id, consultationId: id },
+    });
+    return null;
+  });
+
+  if (error) {
+    return res.status(error.status).json({ message: error.message });
+  }
+  res.status(201).end();
+});
