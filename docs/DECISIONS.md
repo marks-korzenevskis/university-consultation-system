@@ -62,3 +62,9 @@ Decisions that clarify or differ from them are recorded here.
 - **Date:** 2026-12-26
 - **Context:** PPS 3.1.4 lists active reservations but does not say what happens after the consultation has taken place.
 - **Decision:** "Mani pieteikumi" shows active reservations of consultations that have not started yet.
+
+## D-011: Schedule dates
+
+- **Date:** 2026-12-26
+- **Context:** PPS 3.1.6 limits a schedule to half a year and requires at least one consultation in it.
+- **Decision:** The end date is at most 6 months after the start date. A consultation on today's date is created only if its start time has not passed.
