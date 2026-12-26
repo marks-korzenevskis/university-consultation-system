@@ -64,6 +64,14 @@
   list-style: none;
 }
 
+/* buttons for the whole schedule, under the list of dates */
+.schedule__footer {
+  display: flex;
+  gap: var(--space-sm);
+  justify-content: flex-end;
+  margin-top: var(--space-md);
+}
+
 /* the same column widths in every row, so they line up like a table */
 .schedule__date {
   display: grid;
@@ -111,7 +119,8 @@
     grid-template-columns: 1fr;
   }
 
-  .schedule__date .button {
+  .schedule__date .button,
+  .schedule__footer .button {
     flex: 1;
   }
 }

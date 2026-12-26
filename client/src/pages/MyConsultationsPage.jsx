@@ -42,6 +42,8 @@ export default function MyConsultationsPage() {
   const [creating, setCreating] = useState(false); // is the modal open?
   const [editing, setEditing] = useState(null); // consultation being edited
   const [cancelling, setCancelling] = useState(null); // to be cancelled
+  // all dates of the schedule that is to be cancelled
+  const [cancellingSchedule, setCancellingSchedule] = useState(null);
   const [filters, setFilters] = useState(noFilters);
 
   useEffect(() => {
@@ -72,6 +74,19 @@ export default function MyConsultationsPage() {
       showToast("error", "Neizdevās atcelt konsultāciju", err.message);
     }
     setCancelling(null);
+    setAttempt(attempt + 1); // load the list again
+  }
+
+  // PPA 5.8: the whole schedule with all its upcoming dates
+  async function handleCancelSchedule() {
+    const { scheduleId, courseName } = cancellingSchedule[0];
+    try {
+      await api.delete(`/my-consultations/schedules/${scheduleId}`);
+      showToast("success", "Grafiks atcelts", courseName);
+    } catch (err) {
+      showToast("error", "Neizdevās atcelt grafiku", err.message);
+    }
+    setCancellingSchedule(null);
     setAttempt(attempt + 1); // load the list again
   }
 
@@ -166,6 +181,7 @@ export default function MyConsultationsPage() {
                 consultations={items}
                 onEdit={setEditing}
                 onCancel={setCancelling}
+                onCancelSchedule={setCancellingSchedule}
               />
             ) : (
               <ConsultationCard
@@ -217,6 +233,21 @@ export default function MyConsultationsPage() {
           Vai tiešām vēlies atcelt konsultāciju “{cancelling.courseName}” (
           {formatDate(cancelling.date)}, {cancelling.startTime})? Tā vairs nebūs
           pieejama studentiem, un visi aktīvie pieteikumi tiks atcelti.
+        </ConfirmDialog>
+      )}
+
+      {cancellingSchedule && (
+        <ConfirmDialog
+          icon={<TrashIcon />}
+          title="Atcelt grafiku?"
+          confirmLabel="Atcelt grafiku"
+          onConfirm={handleCancelSchedule}
+          onClose={() => setCancellingSchedule(null)}
+        >
+          Vai tiešām vēlies atcelt visu grafiku “
+          {cancellingSchedule[0].courseName}”? Tiks atceltas visas gaidāmās
+          norises ({cancellingSchedule.length}) un visi aktīvie pieteikumi uz
+          tām.
         </ConfirmDialog>
       )}
     </>

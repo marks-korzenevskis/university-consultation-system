@@ -28,7 +28,12 @@ const everyWeekday = [
 const shown = 3; // dates visible before "Rādīt visas"
 
 // A regular consultation: the schedule and its upcoming dates (PPA Fig. 17)
-export default function ScheduleCard({ consultations, onEdit, onCancel }) {
+export default function ScheduleCard({
+  consultations,
+  onEdit,
+  onCancel, // one date
+  onCancelSchedule, // the whole schedule
+}) {
   const [open, setOpen] = useState(true); // is the list of dates visible?
   const [showAll, setShowAll] = useState(false);
   // all dates of one schedule carry the same course and schedule data
@@ -142,6 +147,16 @@ export default function ScheduleCard({ consultations, onEdit, onCancel }) {
                 : `Rādīt visas norises (${consultations.length})`}
             </button>
           )}
+        </div>
+        <div className="schedule__footer">
+          <button
+            type="button"
+            className="button button--outline button--icon consultation__cancel"
+            onClick={() => onCancelSchedule(consultations)}
+          >
+            <TrashIcon />
+            Atcelt grafiku
+          </button>
         </div>
       </Collapse>
     </article>
