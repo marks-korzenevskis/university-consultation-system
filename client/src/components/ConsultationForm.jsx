@@ -58,7 +58,8 @@ function toValues(consultation) {
 }
 
 // Create (PPS 3.1.6, PPA 5.6) or edit (PPS 3.1.7, PPA 5.7) a consultation.
-// With the consultation prop it edits, without it creates a new one.
+// Without the consultation prop it creates a new one. With it, it edits one
+// consultation, or the whole schedule if consultation.wholeSchedule is true.
 export default function ConsultationForm({ consultation, onCancel, onSaved }) {
   const isEdit = consultation !== undefined;
   const showToast = useToast();
@@ -72,8 +73,9 @@ export default function ConsultationForm({ consultation, onCancel, onSaved }) {
   const [kind, setKind] = useState(
     consultation?.scheduleId ? "regular" : "single",
   );
-  // schedule fields are only for creating: editing changes one date (PUT)
-  const newSchedule = !isEdit && kind === "regular";
+  const wholeSchedule = consultation?.wholeSchedule === true;
+  // weekday and period instead of one date: a new or an edited schedule
+  const scheduleFields = wholeSchedule || (!isEdit && kind === "regular");
   // only this teacher's courses; when editing, just the current one (D-009)
   const [courses, setCourses] = useState(
     isEdit
@@ -112,7 +114,13 @@ export default function ConsultationForm({ consultation, onCancel, onSaved }) {
         courseId: Number(values.courseId),
         maxParticipants: Number(values.maxParticipants),
       };
-      if (newSchedule) {
+      if (wholeSchedule) {
+        await api.put(
+          `/my-consultations/schedules/${consultation.scheduleId}`,
+          { ...body, weekday: Number(values.weekday) },
+        );
+        showToast("success", "Grafiks saglabāts", consultation.courseName);
+      } else if (scheduleFields) {
         const schedule = await api.post("/my-consultations/schedules", {
           ...body,
           weekday: Number(values.weekday),
@@ -179,7 +187,7 @@ export default function ConsultationForm({ consultation, onCancel, onSaved }) {
       </FormField>
 
       <div className="consultation-form__row">
-        {newSchedule ? (
+        {scheduleFields ? (
           <FormField
             label="Atkārtošanās diena"
             name="weekday"
@@ -217,7 +225,7 @@ export default function ConsultationForm({ consultation, onCancel, onSaved }) {
         </FormField>
       </div>
 
-      {newSchedule && (
+      {scheduleFields && (
         <div className="consultation-form__period">
           <FormField
             label="Grafika sākuma datums"
@@ -232,6 +240,11 @@ export default function ConsultationForm({ consultation, onCancel, onSaved }) {
             label="Grafika beigu datums"
             name="endDate"
             error={errors.endDate}
+            hint={
+              wholeSchedule
+                ? "Datumi ārpus perioda tiks atcelti kopā ar pieteikumiem"
+                : undefined
+            }
           >
             <div className="field">
               <input type="date" {...bind("endDate")} />

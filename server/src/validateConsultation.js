@@ -20,7 +20,8 @@ function checkDate(data, errors, field) {
 }
 
 // without "Z" the string is read as local time
-const startsInFuture = (date, time, now) => new Date(`${date}T${time}`) > now;
+export const startsInFuture = (date, time, now) =>
+  new Date(`${date}T${time}`) > now;
 const isPastDay = (date, now) => new Date(`${date}T23:59`) < now;
 
 // The fields a one-time consultation and a schedule have in common
@@ -99,7 +100,9 @@ export function occurrenceDates(weekday, startDate, endDate) {
   return dates;
 }
 
-export function validateSchedule(body, now = new Date()) {
+// savedStartDate: when editing, the start date of a running schedule may be
+// in the past, as long as it is not changed
+export function validateSchedule(body, now = new Date(), savedStartDate) {
   const { data, errors } = checkCommon(body);
   data.weekday = body.weekday;
   data.startDate = text(body.startDate);
@@ -112,7 +115,11 @@ export function validateSchedule(body, now = new Date()) {
   checkDate(data, errors, "startDate");
   checkDate(data, errors, "endDate");
 
-  if (!errors.startDate && isPastDay(data.startDate, now))
+  if (
+    !errors.startDate &&
+    data.startDate !== savedStartDate &&
+    isPastDay(data.startDate, now)
+  )
     errors.startDate = "Datums nevar būt pagātnē";
 
   if (!errors.startDate && !errors.endDate) {

@@ -33,6 +33,20 @@ function groupIntoCards(consultations) {
   return [...cards]; // [[key, [consultation, ...]], ...]
 }
 
+// What the form needs to edit a whole schedule
+function toScheduleEdit(consultations) {
+  const { scheduleId, courseId, courseName, schedule } = consultations[0];
+  return {
+    ...schedule,
+    scheduleId,
+    courseId,
+    courseName,
+    wholeSchedule: true,
+    // the most signed up on one date: the lowest possible maximum
+    participants: Math.max(...consultations.map((item) => item.participants)),
+  };
+}
+
 // The teacher's own upcoming consultations (PPA 5.6.1)
 export default function MyConsultationsPage() {
   const showToast = useToast();
@@ -181,6 +195,7 @@ export default function MyConsultationsPage() {
                 consultations={items}
                 onEdit={setEditing}
                 onCancel={setCancelling}
+                onEditSchedule={(dates) => setEditing(toScheduleEdit(dates))}
                 onCancelSchedule={setCancellingSchedule}
               />
             ) : (
@@ -210,8 +225,12 @@ export default function MyConsultationsPage() {
 
       {editing && (
         <Modal
-          title="Labot konsultāciju"
-          subtitle="Atjauno konsultācijas informāciju."
+          title={editing.wholeSchedule ? "Labot grafiku" : "Labot konsultāciju"}
+          subtitle={
+            editing.wholeSchedule
+              ? "Izmaiņas skars visas gaidāmās norises."
+              : "Atjauno konsultācijas informāciju."
+          }
           onClose={() => setEditing(null)}
         >
           <ConsultationForm

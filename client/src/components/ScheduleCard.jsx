@@ -32,6 +32,7 @@ export default function ScheduleCard({
   consultations,
   onEdit,
   onCancel, // one date
+  onEditSchedule, // the whole schedule
   onCancelSchedule, // the whole schedule
 }) {
   const [open, setOpen] = useState(true); // is the list of dates visible?
@@ -149,6 +150,14 @@ export default function ScheduleCard({
           )}
         </div>
         <div className="schedule__footer">
+          <button
+            type="button"
+            className="button button--outline button--icon"
+            onClick={() => onEditSchedule(consultations)}
+          >
+            <CalendarIcon />
+            Rediģēt grafiku
+          </button>
           <button
             type="button"
             className="button button--outline button--icon consultation__cancel"

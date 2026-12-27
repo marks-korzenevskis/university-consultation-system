@@ -12,7 +12,7 @@ export function weekOf(dateText) {
 //       { id, date, active, upcoming }
 // dates: every date of the new weekday inside the new period
 // isFuture(date): would a consultation on this date still be ahead of us?
-export function planScheduleUpdate(rows, dates, isFuture) {
+export function planScheduleUpdate(rows, dates, isFuture, oldDates) {
   const newDates = new Map(dates.map((date) => [weekOf(date), date]));
   const update = []; // { id, date }: moved within its week, stays signed up
   const cancel = []; // ids: their week is outside the new period
