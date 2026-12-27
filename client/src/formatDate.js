@@ -1,4 +1,3 @@
-// "2026-12-02" -> "Trešd., 2. dec. 2026" (as in the PPA mockups)
 const weekdays = [
   "Svētd.",
   "Pirmd.",
@@ -23,8 +22,16 @@ const months = [
   "dec.",
 ];
 
+// without "Z": read as local time and written as local time, so no shift
+const toDate = (text) => new Date(`${text}T00:00`);
+
+// "2026-12-02" -> "2. dec. 2026"
+export function formatShortDate(text) {
+  const date = toDate(text);
+  return `${date.getDate()}. ${months[date.getMonth()]} ${date.getFullYear()}`;
+}
+
+// "2026-12-02" -> "Trešd., 2. dec. 2026" (as in the PPA mockups)
 export function formatDate(text) {
-  // without "Z": read as local time and written as local time, so no shift
-  const date = new Date(`${text}T00:00`);
-  return `${weekdays[date.getDay()]}, ${date.getDate()}. ${months[date.getMonth()]} ${date.getFullYear()}`;
+  return `${weekdays[toDate(text).getDay()]}, ${formatShortDate(text)}`;
 }

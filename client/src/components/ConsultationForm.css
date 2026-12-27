@@ -13,8 +13,22 @@
   align-items: start;
 }
 
+/* start and end date of a schedule */
+.consultation-form__period {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-md);
+  align-items: start;
+}
+
+/* the gap of the form already separates the fields */
+.consultation-form .choices {
+  margin-bottom: 0;
+}
+
 /* narrow columns: less padding, so that "10:00 AM" is not cut off */
-.consultation-form__row .field {
+.consultation-form__row .field,
+.consultation-form__period .field {
   padding: 0 8px;
 }
 
@@ -53,5 +67,19 @@
 
   .consultation-form__row > :first-child {
     grid-column: 1 / -1; /* from the first to the last column */
+  }
+}
+
+/* narrow select in the three columns row */
+.consultation-form__row .select {
+  width: 100%;
+  min-width: 0;
+  padding: 0 32px 0 8px;
+  background-position: right 8px center;
+}
+
+@media (max-width: 480px) {
+  .consultation-form__period {
+    grid-template-columns: 1fr;
   }
 }

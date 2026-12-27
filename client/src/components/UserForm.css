@@ -16,56 +16,8 @@
   font-weight: 700;
 }
 
-.user-form__roles {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-sm);
-}
-
-/* editing: only the saved role stays bright */
-.user-form__roles:disabled .role-card {
-  cursor: default;
-}
-
-.user-form__roles:disabled .role-card:not(:has(input:checked)) {
-  opacity: 0.5;
-  border-color: var(--color-divider);
-}
-
 .user-form__courses legend {
   font-weight: 400; /* same as the other labels */
-}
-
-.role-card {
-  display: flex;
-  gap: var(--space-sm);
-  align-items: center;
-  padding: 12px;
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition:
-    border-color var(--transition),
-    background-color var(--transition);
-}
-
-.role-card svg {
-  flex-shrink: 0;
-}
-
-.role-card:has(input:checked) {
-  color: var(--color-primary-dark);
-  background: var(--color-hover-bg);
-  border-color: var(--color-primary);
-}
-
-.role-card input {
-  accent-color: var(--color-primary);
-}
-
-.role-card small {
-  display: block;
-  color: var(--color-muted);
 }
 
 .user-form__heading {
@@ -118,10 +70,6 @@
 }
 
 @media (hover: hover) {
-  .role-card:hover {
-    border-color: var(--color-primary);
-  }
-
   .course-list label:hover {
     background: var(--color-hover-bg);
   }
@@ -129,7 +77,6 @@
 
 /* Phones: one column */
 @media (max-width: 480px) {
-  .user-form__roles,
   .user-form__grid {
     grid-template-columns: 1fr;
   }

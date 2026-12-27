@@ -1,0 +1,28 @@
+/* CSS cannot animate "height: auto", but it can animate
+   a grid row from 0fr (nothing) to 1fr (all the content) */
+.collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden; /* closed buttons cannot be reached with Tab */
+  /* timing from GitHub's Primer: expand/collapse (MIT) */
+  transition:
+    grid-template-rows 200ms cubic-bezier(0.6, 0, 0.2, 1),
+    visibility 200ms;
+}
+
+.collapse--open {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+/* lets the row be smaller than the content and cuts the rest off */
+.collapse__inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collapse {
+    transition: none;
+  }
+}

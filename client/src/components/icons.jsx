@@ -93,6 +93,20 @@ export const CheckIcon = () => (
   </Icon>
 );
 
+export const RepeatIcon = () => (
+  <Icon>
+    <path d="M17 3l4 4-4 4" />
+    <path d="M3 11V9a2 2 0 0 1 2-2h16M7 21l-4-4 4-4" />
+    <path d="M21 13v2a2 2 0 0 1-2 2H3" />
+  </Icon>
+);
+
+export const ChevronIcon = () => (
+  <Icon>
+    <path d="M6 9l6 6 6-6" />
+  </Icon>
+);
+
 export const CalendarIcon = () => (
   <Icon>
     <rect x="3" y="5" width="18" height="16" rx="2" />

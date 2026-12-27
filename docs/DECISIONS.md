@@ -62,3 +62,15 @@ Decisions that clarify or differ from them are recorded here.
 - **Date:** 2026-12-26
 - **Context:** PPS 3.1.4 lists active reservations but does not say what happens after the consultation has taken place.
 - **Decision:** "Mani pieteikumi" shows active reservations of consultations that have not started yet.
+
+## D-011: Schedule dates
+
+- **Date:** 2026-12-26
+- **Context:** PPS 3.1.6 limits a schedule to half a year and requires at least one consultation in it.
+- **Decision:** The end date is at most 6 months after the start date. A consultation on today's date is created only if its start time has not passed.
+
+## D-012: Editing a whole schedule
+
+- **Date:** 2026-12-27
+- **Context:** PPA 5.7 applies schedule changes to the consultations that have not taken place yet, but does not say how a new weekday or period affects them.
+- **Decision:** A new weekday moves each upcoming consultation within its week, and reservations are kept; if that day has already passed, the consultation is not moved. Weeks added to the period get new consultations. Consultations in weeks outside the new period are cancelled with their reservations. Cancelled weeks stay cancelled. Individually edited dates are overwritten. The maximum number of participants cannot be lower than the most reservations on one upcoming date. The unchanged start date of a running schedule may be in the past.

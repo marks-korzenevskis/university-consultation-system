@@ -17,3 +17,24 @@
   display: grid;
   gap: var(--space-sm);
 }
+
+/* course on the left, type on the right (PPA Fig. 17) */
+.my-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  justify-content: space-between;
+  margin-bottom: var(--space-md);
+}
+
+.my-filters .select {
+  min-width: 260px;
+}
+
+/* Phones: one select per row */
+@media (max-width: 600px) {
+  .my-filters {
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+}
