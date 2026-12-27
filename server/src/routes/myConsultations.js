@@ -1,7 +1,10 @@
 import { Router } from "express";
 import { notStartedYet } from "../dates.js";
 import { prisma } from "../db.js";
+import { planScheduleUpdate } from "../planScheduleUpdate.js";
 import {
+  occurrenceDates,
+  startsInFuture,
   validateConsultation,
   validateSchedule,
 } from "../validateConsultation.js";
@@ -262,5 +265,102 @@ myConsultationsRouter.delete("/schedules/:id", async (req, res) => {
     });
   });
 
+  res.status(204).end();
+});
+
+// Edit a whole schedule (PPA 5.7). The schedule row and its consultations that
+// have not started yet are changed together (D-012).
+myConsultationsRouter.put("/schedules/:id", async (req, res) => {
+  const schedule = await findOwnSchedule(req.params.id, req.user.id);
+  if (!schedule) {
+    return res.status(404).json({ message: "Grafiks nav atrasts" });
+  }
+
+  const now = new Date();
+  // the course cannot be changed (D-009)
+  const body = { ...req.body, courseId: schedule.courseId };
+  const { data, errors } = validateSchedule(
+    body,
+    now,
+    toDate(schedule.startDate),
+  );
+  const invalid = () =>
+    res.status(400).json({ message: "Pārbaudiet ievadītos datus", errors });
+  if (Object.keys(errors).length > 0) return invalid();
+
+  await prisma.$transaction(async (tx) => {
+    // lock the rows: nobody can sign up while we count and change (D-001)
+    await tx.$queryRaw`
+      SELECT 1 FROM consultations WHERE schedule_id = ${schedule.id} FOR UPDATE`;
+
+    const consultations = await tx.consultation.findMany({
+      where: { scheduleId: schedule.id },
+      include,
+      orderBy: [{ consultationDate: "asc" }, { startTime: "asc" }],
+    });
+    const rows = consultations.map((item) => {
+      const date = toDate(item.consultationDate);
+      return {
+        id: item.id,
+        date,
+        active: item.status === "active",
+        upcoming: startsInFuture(date, toTime(item.startTime), now),
+        participants: item._count.reservations,
+      };
+    });
+
+    // nobody who has signed up may lose their place
+    const signedUp = Math.max(
+      0,
+      ...rows.filter((r) => r.active && r.upcoming).map((r) => r.participants),
+    );
+    if (data.maxParticipants < signedUp) {
+      errors.maxParticipants = `Jau pieteikušies: ${signedUp}`;
+      return; // nothing has been changed yet
+    }
+
+    const plan = planScheduleUpdate(
+      rows,
+      occurrenceDates(data.weekday, data.startDate, data.endDate),
+      (date) => startsInFuture(date, data.startTime, now),
+    );
+    // the columns the schedule and its consultations have in common
+    const common = toDatabase({ ...data, date: data.startDate });
+    delete common.consultationDate;
+
+    await tx.consultationSchedule.update({
+      where: { id: schedule.id },
+      data: {
+        ...common,
+        weekday: data.weekday,
+        startDate: new Date(`${data.startDate}T00:00:00Z`),
+        endDate: new Date(`${data.endDate}T00:00:00Z`),
+      },
+    });
+    for (const { id, date } of plan.update) {
+      await tx.consultation.update({
+        where: { id },
+        data: toDatabase({ ...data, date }),
+      });
+    }
+    await tx.consultation.createMany({
+      data: plan.create.map((date) => ({
+        scheduleId: schedule.id,
+        teacherId: schedule.teacherId,
+        courseId: schedule.courseId,
+        ...toDatabase({ ...data, date }),
+      })),
+    });
+    await tx.consultation.updateMany({
+      where: { id: { in: plan.cancel } },
+      data: { status: "cancelled" },
+    });
+    await tx.reservation.updateMany({
+      where: { consultationId: { in: plan.cancel }, status: "active" },
+      data: { status: "cancelled" },
+    });
+  });
+
+  if (Object.keys(errors).length > 0) return invalid();
   res.status(204).end();
 });
